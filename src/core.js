@@ -145,9 +145,9 @@ export function newRun(difficulty = 'normal') {
 }
 
 export const DIFF = {
-  easy:   { dmg: 0.6, fire: 0.6, bulletSpeed: 0.85, label: 'EASY' },
+  easy:   { dmg: 0.6, fire: 0.6, bulletSpeed: 0.85, label: 'FÁCIL' },
   normal: { dmg: 1.0, fire: 1.0, bulletSpeed: 1.0, label: 'NORMAL' },
-  hard:   { dmg: 1.45, fire: 1.45, bulletSpeed: 1.15, label: 'HARD' },
+  hard:   { dmg: 1.45, fire: 1.45, bulletSpeed: 1.15, label: 'DIFÍCIL' },
 };
 export const diff = () => DIFF[G.run?.difficulty || G.settings?.difficulty || 'normal'] || DIFF.normal;
 

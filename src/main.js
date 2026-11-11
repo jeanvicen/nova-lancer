@@ -51,17 +51,17 @@ async function boot() {
   const app = document.getElementById('app');
   initHUD();
   initScreens();
-  setLoading(0.05, 'RENDERER');
+  setLoading(0.05, 'RENDERIZADOR');
   await nextFrame();
   initRenderer(app);
   initInput(G.renderer.domElement);
   makeTextures();
-  setLoading(0.18, 'ATMOSPHERE');
+  setLoading(0.18, 'ATMOSFERA');
   await nextFrame();
   createSky();
   createLights();
   initWorld();
-  setLoading(0.42, 'TERRAIN');
+  setLoading(0.42, 'TERRENO');
   await nextFrame();
   initFX();
   initProps();
@@ -72,12 +72,12 @@ async function boot() {
   G.run = newRun(G.settings.difficulty);
   initLevel();
   useStage(STAGES[0]);
-  setLoading(0.6, 'SQUADRON');
+  setLoading(0.6, 'ESQUADRÃO');
   await nextFrame();
   G.rail.d = 0;
   setWorldAtmosphere(0);
   updateTerrain(0, true);
-  setLoading(0.8, 'SHADERS');
+  setLoading(0.8, 'EFEITOS VISUAIS');
   await nextFrame();
   warmEnemies();
   resetCamera(ship);
@@ -88,7 +88,7 @@ async function boot() {
   catch (e) { try { G.renderer.compile(G.scene, G.camera); } catch (e2) { /* ignore */ } }
   renderFrame(0.016);
   unwarmEnemies();
-  setLoading(1, 'READY');
+  setLoading(1, 'PRONTO');
   await nextFrame();
   AudioSys.setVolume('master', G.settings.master);
   AudioSys.setVolume('music', G.settings.music);
@@ -193,7 +193,7 @@ function wireEvents() {
     const bonus = kills - 1;
     G.run.hits += bonus;
     G.run.score += bonus * 300;
-    popText(pos, `BONUS +${bonus}`, '#ffd166', 24);
+    popText(pos, `BÔNUS +${bonus}`, '#ffd166', 24);
     AudioSys.sfx('item', { pitch: 1.2 });
   });
   on('propDestroyed', (p, pos) => { G.run.hits += 1; G.run.score += 300; popText(pos, '+1', '#b4ff6a'); });
@@ -207,14 +207,14 @@ function wireEvents() {
       run.goldRings++; AudioSys.sfx('goldRing');
       if (run.goldRings >= 3) {
         run.goldRings = 0;
-        if (run.maxShield < 140) { run.maxShield = 140; run.shield = 140; tip('シールド最大値アップ！', 3); }
-        else { run.lives++; AudioSys.sfx('extraLife'); tip('1UP！', 3); }
+        if (run.maxShield < 140) { run.maxShield = 140; run.shield = 140; tip('ESCUDO MÁXIMO AUMENTADO!', 3); }
+        else { run.lives++; AudioSys.sfx('extraLife'); tip('1UP!', 3); }
       }
     } else if (kind === 'check') {
       run.checkpoint = ring.s;
       run.shield = Math.min(run.maxShield, run.shield + run.maxShield * 0.5);
       AudioSys.sfx('checkpoint');
-      banner('SUPPLY RING', 'CHECKPOINT', '', 2.2);
+      banner('ANEL DE SUPRIMENTOS', 'PONTO DE CONTROLE', '', 2.2);
     }
   });
   on('item', (kind, it) => {
@@ -222,9 +222,9 @@ function wireEvents() {
     if (kind === 'laser') {
       run.laser = Math.min(2, run.laser + 1);
       AudioSys.sfx('powerUp');
-      tip(run.laser === 2 ? 'ハイパーレーザー！' : 'ツインレーザー！', 2.5);
-      radio('rio', run.laser === 2 ? 'ハイパーレーザー装備完了。威力が上がったわ！' : 'ツインレーザーに換装完了。これで戦いやすくなるわ！', { prio: 1 });
-    } else if (kind === 'bomb') { run.bombs = Math.min(9, run.bombs + 1); AudioSys.sfx('item'); tip('スマートボム +1', 2); }
+      tip(run.laser === 2 ? 'LASER HÍPER!' : 'LASER DUPLO!', 2.5);
+      radio('rio', run.laser === 2 ? 'Laser híper equipado. O poder aumentou!' : 'Laser duplo equipado. Agora será mais fácil lutar!', { prio: 1 });
+    } else if (kind === 'bomb') { run.bombs = Math.min(9, run.bombs + 1); AudioSys.sfx('item'); tip('BOMBA INTELIGENTE +1', 2); }
     else { run.shield = Math.min(run.maxShield, run.shield + 40); AudioSys.sfx('shieldUp'); }
   });
   on('dropItem', (kind, pos, s, u, v) => {
@@ -242,17 +242,17 @@ function wireEvents() {
   const once = (key, fn) => { const r = G.run; r.said ||= {}; if (r.said[key]) return; r.said[key] = true; fn(); };
   on('enemyKilled', () => {
     const h = G.run.hits;
-    if (h >= 50) once('h50', () => kotaOr('撃墜数50突破！　隊長すごいや！', 'rio', '撃墜数50突破。さすがね、隊長。'));
-    if (h >= 100) once('h100', () => radio('gantetsu', '100機撃墜か……腕を上げたな、隊長。'));
+    if (h >= 50) once('h50', () => kotaOr('Mais de 50 abatidos! Você é incrível, comandante!', 'rio', 'Mais de 50 abatidos. Impressionante, comandante.'));
+    if (h >= 100) once('h100', () => radio('gantetsu', 'Cem abatidos… você evoluiu, comandante.'));
   });
-  on('combo', (kills) => { if (kills >= 3) once('combo', () => radio('gantetsu', '見事なまとめ撃ちだ。その調子で行け。')); });
-  on('deflect', () => once('deflect', () => radio('gantetsu', 'いいぞ、その要領だ！　弾は正面から受けるな。')));
+  on('combo', (kills) => { if (kills >= 3) once('combo', () => radio('gantetsu', 'Excelente tiro em grupo. Continue assim.')); });
+  on('deflect', () => once('deflect', () => radio('gantetsu', 'Muito bem! Não receba os tiros de frente.')));
   on('playerDamaged', () => {
     const r = G.run;
-    if (r.shield > 0 && r.shield < r.maxShield * 0.3) once('low', () => radio('rio', 'シールド残量低下！　リングを探して回復して！', { prio: 1 }));
+    if (r.shield > 0 && r.shield < r.maxShield * 0.3) once('low', () => radio('rio', 'Escudo baixo! Procure anéis para se recuperar!', { prio: 1 }));
   });
-  on('ring', (kind) => { if (kind === 'gold') once('gold', () => kotaOr('金色のリングだ！　3つ集めるといいことあるよ！', 'rio', '金色のリングね。3つ集めると、いいことがあるわ。')); });
-  on('bombUsed', () => once('bomb', () => kotaOr('ボムだー！　どっかーん！', 'gantetsu', 'ボムか。思い切りがいいな。')));
+  on('ring', (kind) => { if (kind === 'gold') once('gold', () => kotaOr('Um anel dourado! Colete 3 e algo bom acontece!', 'rio', 'Anel dourado. Colete 3 e algo bom acontecerá.')); });
+  on('bombUsed', () => once('bomb', () => kotaOr('Bomba! Kabum!', 'gantetsu', 'Uma bomba… atitude ousada.')));
   // legendary spear fragment: one bit per mission, carried through the story (all six → the true ending)
   on('fragment', () => {
     const run = G.run;
@@ -262,7 +262,7 @@ function wireEvents() {
     P.found ||= {};
     if (!P.found[CUR.id]) { P.found[CUR.id] = true; saveProgress(); }
     AudioSys.sfx('extraLife');
-    tip('伝説の槍のかけらを手に入れた', 3.5);
+    tip('Você obteve um fragmento da lança lendária', 3.5);
     CUR.onFragment?.();
   });
 
@@ -272,7 +272,7 @@ function wireEvents() {
     if (act === 'continue') continueStory();
     else if (act === 'new') newStory();
     else if (act === 'password') { AudioSys.sfx('uiSelect'); openPassword(passwordOk, () => showTitleMenu('story', 'password')); }
-    else if (act === 'prologue') { AudioSys.sfx('uiSelect'); openStory('PROLOGUE', PROLOGUE, () => showTitleMenu('story', 'prologue')); }
+    else if (act === 'prologue') { AudioSys.sfx('uiSelect'); openStory('PRÓLOGO', PROLOGUE, () => showTitleMenu('story', 'prologue')); }
   };
   MENU_CB.select = () => openSelectScreen();
   MENU_CB.chars = () => openChars((id) => { S.focus = id; }, () => { S.focus = null; closeScreens(); showTitleMenu('main', 'chars'); });
@@ -335,9 +335,9 @@ function refreshTitleInfo() {
   refreshTitle({
     best: P.best.azure || null,
     canSelect: MISSIONS.some(m => m.def && P.cleared[m.id]),
-    cont: st ? { label: `MISSION ${pad2(st.stage + 1)}${MISSIONS[st.stage]?.def ? '' : '（準備中）'}` } : null,
+    cont: st ? { label: `MISSÃO ${pad2(st.stage + 1)}${MISSIONS[st.stage]?.def ? '' : '(EM PREPARAÇÃO)'}` } : null,
     hasSave: !!st,
-    footR: st ? `STORY · MISSION ${pad2(st.stage + 1)}` : 'MISSION 01 · AZURE COAST',
+    footR: st ? `HISTÓRIA · MISSÃO ${pad2(st.stage + 1)}` : 'MISSÃO 01 · COSTA AZUL',
   });
 }
 
@@ -350,7 +350,7 @@ function newStory() {
   const P = progress();
   if (P.seen.prologue) { briefingFor(0); return; }
   P.seen.prologue = true; saveProgress();
-  openStory('PROLOGUE', PROLOGUE, () => briefingFor(0));
+  openStory('PRÓLOGO', PROLOGUE, () => briefingFor(0));
 }
 function continueStory() {
   const st = progress().story;
@@ -463,11 +463,11 @@ function setupStage(d, intro) {
   else AudioSys.stopMusic(0.5);
   fadeTo(0, 0.8);
   if (intro) {
-    after(0.8, () => banner(`MISSION ${String(CUR.no).padStart(2, '0')}`, CUR.title, CUR.sub, 3.6));
+    after(0.8, () => banner(`MISSÃO ${String(CUR.no).padStart(2, '0')}`, CUR.title, CUR.sub, 3.6));
   } else if (d > 0) {
-    banner('RESTART', d >= CUR.bossAt ? 'BOSS' : 'CHECKPOINT', '', 2);
+    banner('REINICIAR', d >= CUR.bossAt ? 'CHEFE' : 'PONTO DE CONTROLE', '', 2);
   }
-  if (!intro && G.run.deaths > 0) after(1.2, () => radio('hou', '無理をするな、ランサー1。体勢を立て直せ！', { prio: 1 }));
+  if (!intro && G.run.deaths > 0) after(1.2, () => radio('hou', 'Não force, Lancer 1. Recomponha sua formação!', { prio: 1 }));
 }
 
 function respawn(fromMenu) {
@@ -500,7 +500,7 @@ function gameOver() {
   G.state = 'gameover';
   AudioSys.playMusic('gameover', { fade: 0.3 });
   hudVisible(false);
-  setGameOverText(G.run.hits > 0 ? `撃墜数 ${G.run.hits}　スコア ${G.run.score.toLocaleString()}` : 'ランサー隊、撃墜……');
+  setGameOverText(G.run.hits > 0 ? `ABATES ${G.run.hits}　PONTOS ${G.run.score.toLocaleString()}` : 'Esquadrão Lancer, abatido…');
   S.goT = 0; S.goShown = false;
 }
 
@@ -514,7 +514,7 @@ function startBoss() {
   POST.letterbox = 1;
   const info = CUR.boss;
   info.introLines.forEach((L, i) => radio(L.who, L.text, { prio: i === 0 ? 2 : 0, hold: L.hold ?? 1.2 }));
-  after(info.bannerAt ?? 3.2, () => { banner('WARNING', info.en, info.title, 3, 'boss'); });
+  after(info.bannerAt ?? 3.2, () => { banner('ALERTA', info.en, info.title, 3, 'boss'); });
   after(6.2, () => { if (B.active && B.phase !== 'dying') bossBar(true, info); });
 }
 
@@ -527,7 +527,7 @@ function startClear() {
   resetCharge();
   AudioSys.playMusic('clear', { fade: 0.6 });
   hudVisible(true);
-  after(1.2, () => banner('MISSION', 'COMPLETE', 'ミッション　コンプリート', 5, 'gold'));
+  after(1.2, () => banner('MISSÃO', 'CONCLUÍDA', 'MISSÃO CONCLUÍDA', 5, 'gold'));
   CUR.onClear?.(G.run);
   WING.list.forEach((w, i) => after(2.4 + i * 0.35, () => { if (!w.gone) { w.barrelRoll(); AudioSys.sfx('roll', { vol: 0.5, pan: i - 1 }); } }));
   setWingStance('front');
@@ -552,12 +552,12 @@ function finishRun() {
   const medal = run.hits >= R.medal;
   const mm = Math.floor(run.time / 60), ss = Math.floor(run.time % 60);
   const rows = [
-    { label: 'HITS 撃墜数', value: run.hits },
-    { label: 'SCORE スコア', value: run.score },
-    { label: 'HIT BONUS', value: hitBonus },
-    { label: 'SHIELD BONUS', value: shieldBonus, note: `${Math.round(run.shield / run.maxShield * 100)}%` },
-    { label: 'LIFE BONUS', value: lifeBonus, note: `×${run.lives}` },
-    { label: 'NO MISS', value: nomiss },
+    { label: 'ACERTOS · ABATES', value: run.hits },
+    { label: 'PONTOS', value: run.score },
+    { label: 'BÔNUS DE ABATES', value: hitBonus },
+    { label: 'BÔNUS DE ESCUDO', value: shieldBonus, note: `${Math.round(run.shield / run.maxShield * 100)}%` },
+    { label: 'BÔNUS DE VIDAS', value: lifeBonus, note: `×${run.lives}` },
+    { label: 'SEM SER ATINGIDO', value: nomiss },
   ];
   const isBest = recordClear(CUR.id, { score: total, hits: run.hits, rank, medal });
   let storyLine = '';
@@ -570,9 +570,9 @@ function finishRun() {
     };
     CAMP.stage += 1;
     saveStoryPoint(CAMP.stage, CAMP.carry);
-    storyLine = `<br>ストーリー合計 <b>${CAMP.carry.score.toLocaleString()}</b>`;
+    storyLine = `<br>TOTAL DA HISTÓRIA <b>${CAMP.carry.score.toLocaleString()}</b>`;
   }
-  const meta = `命中率 <b>${acc}%</b>　リング <b>${run.rings}</b>　タイム <b>${mm}:${String(ss).padStart(2, '0')}</b><br>${CUR.resultNote?.(run) ?? ''}${isBest ? '　<b>NEW RECORD!</b>' : ''}${storyLine}`;
+  const meta = `PRECISÃO <b>${acc}%</b>　ANÉIS <b>${run.rings}</b>　TEMPO <b>${mm}:${String(ss).padStart(2, '0')}</b><br>${CUR.resultNote?.(run) ?? ''}${isBest ? '　<b>NOVO RECORDE!</b>' : ''}${storyLine}`;
   G.state = 'results';
   hudVisible(false);
   showResults({ rows, total, rank, medal, meta, sub: CUR.resultSub, mode: CAMP.mode });

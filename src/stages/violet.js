@@ -247,68 +247,68 @@ function updateSeq() {
 
 function script(at) {
   // ===== DRIFT =====
-  at(120, () => radio('hou', 'サルガッソ宙域に入った。信号の発信源は、この奥だ。', { hold: 2.2 }));
-  at(520, () => kotaOr('うわぁ、宇宙だ！　星がすっごく近いよ！', 'rio', 'コタはアケボノで修理中。しばらく3機で行くわ。'));
+  at(120, () => radio('hou', 'Entramos no setor Sargasso. A origem do sinal está mais adiante.', { hold: 2.2 }));
+  at(520, () => kotaOr('Uau, o espaço! As estrelas estão tão perto!', 'rio', 'Kota está em reparos na Akebono. Vamos com três naves por enquanto.'));
   at(WING_REAR_AT, () => setWingStance('rear', 0.5));
   at(700, () => vWing('dart', 5, 760, 26, { noFire: true }));
-  at(820, () => radio('gantetsu', '無人機だ。上にも下にも回り込まれるな。'));
+  at(820, () => radio('gantetsu', 'Drones. Não deixe que cerquem você por cima ou por baixo.'));
   at(1100, () => ringOf('drone', 8, 200, { r: 20, v: 30 }));
-  at(1250, () => radio('rio', '漂ってる岩や残骸は、撃てば砕けるものもあるわ。'));
+  at(1250, () => radio('rio', 'Algumas rochas e destroços flutuantes podem ser quebrados a tiros.'));
   at(1400, () => snake('dart', 5, 720, -20, 24));
-  at(1650, () => { fromBehind('dart', 6); kotaOr('後ろからも来るよ！　抜かせて撃っちゃえ！', 'gantetsu', '後ろだ。抜かせてから撃て。', { prio: 1 }); });
+  at(1650, () => { fromBehind('dart', 6); kotaOr('Eles também vêm por trás! Deixe-os passar e atire!', 'gantetsu', 'Atrás. Deixe-os passar e atire.', { prio: 1 }); });
   at(1900, () => crossing('drone', 6, 230, 1, 30));
   at(2150, () => holders('raptor', 2, 170, { v: 30 }));
-  at(2300, () => radio('gantetsu', '小惑星帯だ。でかい岩は避けろ。小さいのは砕いて進め。'));
+  at(2300, () => radio('gantetsu', 'Um cinturão de asteroides. Desvie das rochas grandes e atravesse destruindo as pequenas.'));
 
   // ===== ASTEROID BELT =====
   at(2600, () => snake('interceptor', 4, 700, 18, 32));
   at(2800, () => { for (let i = 0; i < 8; i++) mine(3150 + i * 55, rand(-36, 36), rand(10, 50)); });
-  at(3000, () => { holders('carrier', 1, 150, { carry: 'laser', carryIndex: 0, stay: 8, v: 28 }); kotaOr('あの輸送機、何か積んでるよ！　撃ち落として！', 'rio', 'あの輸送機、何か積んでるわ。撃ち落として！'); });
+  at(3000, () => { holders('carrier', 1, 150, { carry: 'laser', carryIndex: 0, stay: 8, v: 28 }); kotaOr('Aquele cargueiro está levando alguma coisa! Derrube-o!', 'rio', 'Aquele cargueiro está levando algo. Derrube-o!'); });
   at(3300, () => divers('dart', 4));
-  at(3550, () => radio('rio', '前方に大きな岩塊！', { prio: 1 }));
-  at(3680, () => radio('gantetsu', '右へ抜けろ！', { prio: 1, hold: 1.2 }));
+  at(3550, () => radio('rio', 'Um grande bloco de rocha à frente!', { prio: 1 }));
+  at(3680, () => radio('gantetsu', 'Passe pela direita!', { prio: 1, hold: 1.2 }));
   at(3800, () => fromBehind('interceptor', 4));
   at(4100, () => ringOf('drone', 10, 200, { r: 22, v: 28 }));
   at(4400, () => crossing('dart', 6, 220, -1, 30));
-  at(4600, () => radio('hou', '前方に大型艦の残骸を多数確認。……ここが「船の墓場」か。', { hold: 2 }));
+  at(4600, () => radio('hou', 'Muitos destroços de naves grandes à frente… então este é o “cemitério de naves”.', { hold: 2 }));
 
   // ===== SHIP GRAVEYARD =====
   at(4800, () => { holders('raptor', 2, 170, { v: 26 }); turret(5150, 62, { onGround: false, v: 33 }); turret(5230, 58, { onGround: false, v: 33 }); });
-  at(5000, () => radio('gantetsu', '前の船……まだ回っているぞ。', { prio: 1 }));
-  at(5130, () => radio('rio', '中を抜けるしかないわ！　隔壁の穴をくぐって！', { prio: 1 }));
-  at(5200, () => tip('回転する隔壁の、穴をくぐり抜けろ', 4));
+  at(5000, () => radio('gantetsu', 'A nave à frente… ainda está girando.', { prio: 1 }));
+  at(5130, () => radio('rio', 'Só podemos atravessar por dentro! Passe pelo buraco na antepara!', { prio: 1 }));
+  at(5200, () => tip('Atravesse o buraco na antepara giratória', 4));
   at(5380, () => ringOf('drone', 6, 170, { r: 13, v: 30, stay: 4 }));
-  at(5760, () => kotaOr('ふぅ、抜けたぁ……！', 'rio', 'ふぅ……抜けたわね。'));
+  at(5760, () => kotaOr('Ufa, conseguimos passar…!', 'rio', 'Ufa… passamos.'));
   at(5850, () => crossing('drone', 6, 230, 1, 26));
-  at(6120, () => radio('rio', '中間地点よ。……待って、何か来る。'));
+  at(6120, () => radio('rio', 'Estamos no meio do percurso… espere, algo está vindo.'));
 
   // ===== KAMAITACHI ===== (they talk on the way in and only fight once the exchange is over)
   at(6250, () => {
     G.run.rivalsDown = 0; G.run.rivalsBeaten = false; G.run.saidHired = false;   // (again after a restart from the checkpoint)
-    radio('rio', '後方から高速の機影、3つ！　無人機じゃないわ！', { prio: 2, hold: 1.4 });
+    radio('rio', 'Três silhuetas velozes atrás de nós! Não são drones!', { prio: 2, hold: 1.4 });
     after(0.6, () => startRivals(onRival));
-    say(['tsumuji', 'よう、ヒヨッコども！　オレたちはカマイタチ隊だ！', { hold: 1.3 }], ['kiri', '……斬る。', { hold: 1.0 }], ['hari', 'あ、あの……ごめんなさいっ！', { hold: 1.2 }],
-      ['gantetsu', '傭兵か。……誰に雇われた。', { hold: 1.2 }], () => engageRivals(), ['tsumuji', '旦那からの依頼でね。悪く思うなよ！']);
+    say(['tsumuji', 'E aí, novatos! Nós somos o esquadrão Kamaitachi!', { hold: 1.3 }], ['kiri', '…Vou cortar.', { hold: 1.0 }], ['hari', 'A-ah… desculpem!', { hold: 1.2 }],
+      ['gantetsu', 'Mercenários… quem contratou vocês?', { hold: 1.2 }], () => engageRivals(), ['tsumuji', 'Foi um trabalho do patrão. Não leve para o lado pessoal!']);
   });
   at(7700, () => engageRivals());   // in case the radio was held up
   at(KOTA_BACK, () => kotaReturns());
   at(9600, () => {
     if (!RIVALS.list.some(r => r.alive)) return;
-    if (rivalUp('tsumuji')) radio('tsumuji', 'ちっ、時間切れだ。報酬分は働いたぜ！', { prio: 1 });
-    if (rivalUp('kiri')) radio('kiri', '……次は、斬る。');
+    if (rivalUp('tsumuji')) radio('tsumuji', 'Tsc, acabou o tempo. Já trabalhamos pelo nosso pagamento!', { prio: 1 });
+    if (rivalUp('kiri')) radio('kiri', '…Na próxima, eu corto.');
     retreatRivals();
     afterRivals();
   });
 
   // ===== BONE WORKS =====
-  at(9950, () => sayBy(10700, ['hou', '発信源は近い。……なんだ、あれは。', { prio: 1, hold: 1.4 }], ['rio', '無人機が残骸を溶かして、何かを組み立ててる……！']));
+  at(9950, () => sayBy(10700, ['hou', 'A origem está perto… o que é aquilo?', { prio: 1, hold: 1.4 }], ['rio', 'Os drones estão derretendo os destroços e montando alguma coisa…!']));
   at(10100, () => { holders('raptor', 2, 170, { v: 30 }); turret(10320, -44, { onGround: false, v: 8 }); turret(10400, 44, { onGround: false, v: 8 }); });
   at(10250, () => ringOf('drone', 10, 200, { r: 22, v: 30 }));
   at(10450, () => fromBehind('interceptor', 5));
-  at(10560, () => radio('gantetsu', '骨の下をくぐれ。頭をぶつけるなよ！', { prio: 1 }));
+  at(10560, () => radio('gantetsu', 'Passe por baixo dos ossos. Não bata a cabeça!', { prio: 1 }));
 
   // ===== BOSS =====
-  at(10750, () => { radio('hou', '待て……周りの残骸が動いている！　集まってくるぞ！', { prio: 2, hold: 1.4 }); warning(true); AudioSys.stopMusic(1.2); G.warnLoop = AudioSys.loop('siren'); });
+  at(10750, () => { radio('hou', 'Esperem… os destroços ao redor estão se mexendo! Estão se juntando!', { prio: 2, hold: 1.4 }); warning(true); AudioSys.stopMusic(1.2); G.warnLoop = AudioSys.loop('siren'); });
   at(10900, () => { G.run.checkpoint = 10900; });
   at(10950, () => { warning(false); if (G.warnLoop) { G.warnLoop.stop(0.5); G.warnLoop = null; } emit('bossStart'); });
 
@@ -331,7 +331,7 @@ function script(at) {
   // asteroid belt: big rocks to fly around, small ones to break
   for (const [s, u, v, r] of [[2700, 30, 40, 14], [2850, -32, 14, 12], [3050, 6, 46, 16], [3200, -20, 30, 10], [3450, 36, 10, 13], [4250, 28, 26, 15], [4450, -30, 44, 12]]) scheduleProp('rock', s, { u, v, r, seed: s });
   scheduleProp('rock', 3900, { u: -12, v: 24, r: 26, seed: 1 });
-  scheduleProp('fragment', 3900, { u: -42, v: 5 });   // 槍のかけら②: in the narrow gap left of the big rock ("右へ抜けろ")
+  scheduleProp('fragment', 3900, { u: -42, v: 5 });   // fragmento da lança②: in the narrow gap left of the big rock ("右へ抜けろ")
   for (const [s, u, v, r] of [[2560, -10, 24, 5], [2760, 14, 32, 4.5], [2960, -24, 40, 5.5], [3130, 22, 18, 4], [3260, -4, 12, 5], [3520, -18, 44, 4.5], [3640, 12, 30, 6],
     [4020, 30, 46, 4.5], [4110, -2, 14, 5], [4320, -14, 34, 5], [4520, 8, 20, 4.5], [4660, 24, 40, 5], [5060, -26, 36, 4], [5130, 10, 16, 4.5]]) scheduleProp('rubble', s, { u, v, r, seed: s });
   // ship graveyard
@@ -351,22 +351,22 @@ function script(at) {
 // Kamaitachi radio and score (rivals.js calls back here).
 function onRival(type, r) {
   const run = G.run;
-  if (type === 'wave') radio('gantetsu', '衝撃波だ！　輪の内か外へ抜けろ！', { prio: 1 });
-  else if (type === 'dash') kotaOr('キリが後ろに回ったよ！　来る！', 'rio', 'キリが後ろに回ったわ！　来るわよ！', { prio: 1 });
-  else if (type === 'repair') { radio('hari', 'に、兄ちゃん、いま直すから……！', { prio: 1 }); after(2.6, () => radio('gantetsu', '整備役を先に落とせ。切りがないぞ。')); }
-  else if (type === 'flinch' && !run.saidFlinch) { run.saidFlinch = true; radio('hari', 'ひゃっ！？　う、撃たないでぇ！'); }
-  else if (type === 'waveHit' && !run.saidWaveHit) { run.saidWaveHit = true; radio('gantetsu', '体勢を立て直せ！', { hold: 1 }); }
-  else if (type === 'cut' && !run.saidCut) { run.saidCut = true; radio('rio', 'キリの刃、まともに受けたら危ないわ！'); }
+  if (type === 'wave') radio('gantetsu', 'Uma onda de choque! Passe por dentro ou por fora do anel!', { prio: 1 });
+  else if (type === 'dash') kotaOr('Kiri foi para trás! Ela vem aí!', 'rio', 'Kiri foi para trás! Ela vem aí!', { prio: 1 });
+  else if (type === 'repair') { radio('hari', 'I-irmão, vou consertar agora…!', { prio: 1 }); after(2.6, () => radio('gantetsu', 'Derrube primeiro o técnico. Isso não acaba nunca.')); }
+  else if (type === 'flinch' && !run.saidFlinch) { run.saidFlinch = true; radio('hari', 'Ah!? N-não atire!'); }
+  else if (type === 'waveHit' && !run.saidWaveHit) { run.saidWaveHit = true; radio('gantetsu', 'Recomponha sua formação!', { hold: 1 }); }
+  else if (type === 'cut' && !run.saidCut) { run.saidCut = true; radio('rio', 'As lâminas de Kiri são perigosas; não as enfrente de frente!'); }
   else if (type === 'down') {
     run.rivalsDown = (run.rivalsDown || 0) + 1;
     const pts = { tsumuji: [5, 3000], kiri: [5, 3000], hari: [3, 1500] }[r.id];
     run.hits += pts[0];
     emit('bonus', pts[1], r.pos.clone(), `${r.def.name} +${pts[0]}`);
-    const line = { tsumuji: 'ぐあっ！？　やるじゃねえか……！', kiri: '……不覚。', hari: 'ご、ごめん、先に下がるね……！' }[r.id];
+    const line = { tsumuji: 'Gah!? Você é bom…!', kiri: '…Baixei a guarda.', hari: 'D-desculpe, vou recuar primeiro…!' }[r.id];
     radio(r.id, line, { prio: 1 });
     if (!rivalUp('tsumuji') && !rivalUp('kiri') && !run.rivalsBeaten) {
       run.rivalsBeaten = true;
-      say(['tsumuji', 'ちっ、撤収だ！　覚えてろよ、ランサー隊！'], () => { if (rivalUp('hari')) radio('hari', 'ま、待ってよ、兄ちゃーん！'); retreatRivals(); });
+      say(['tsumuji', 'Tsc, retirada! Não se esqueçam de nós, esquadrão Lancer!'], () => { if (rivalUp('hari')) radio('hari', 'E-espera, irmão!'); retreatRivals(); });
       afterRivals();
     }
   }
@@ -376,7 +376,7 @@ function onRival(type, r) {
 function afterRivals() {
   if (G.run.saidHired) return;
   G.run.saidHired = true;
-  sayBy(9950, ['rio', '「旦那」……裏に誰かいるのね。', { hold: 1.4 }], ['gantetsu', '敵には、指揮官がいるということだ。', { hold: 1.4 }]);
+  sayBy(9950, ['rio', '“Patrão”… então há alguém por trás disso.', { hold: 1.4 }], ['gantetsu', 'Isso significa que o inimigo tem um comandante.', { hold: 1.4 }]);
 }
 
 function kotaReturns() {
@@ -384,31 +384,31 @@ function kotaReturns() {
   if (!kota.gone) return;
   kota.show(); kota.reset(); holdOut(kota, 6);
   G.run.kotaBack = true;
-  radio('kota', 'お待たせ、隊長！　ランサー2、戦線復帰！', { prio: 1 });
-  after(2.8, () => radio('rio', 'コタ！　修理、間に合ったのね！'));
+  radio('kota', 'Desculpe a demora, comandante! Lancer 2 de volta ao combate!', { prio: 1 });
+  after(2.8, () => radio('rio', 'Kota! O reparo terminou a tempo!'));
 }
 
 // ------------------------------------------------------------ Boss radio
 let saidCharge = false;   // the swipe warning is given once per session
 function onBossPhase(p) {
-  if (p === 1) radio('rio', '光ってる腕の関節を撃って！　腕ごと崩せるはずよ！', { prio: 1 });
-  if (p === 2) radio('rio', '頭蓋骨が開いた！　中のコアを狙って！', { prio: 2 });
-  if (p === 3) { radio('gashadokuro', '……ホネ……ホネヲ、ヨコセ……', { prio: 2, hold: 1.2 }); kotaOr('まだ動くの！？　しつこいなぁ！', 'gantetsu', 'まだ動くか……しぶといな。'); }
-  if (p === 4 && !G.run.saidRebuild) { G.run.saidRebuild = true; kotaOr('また組み上がった！？', 'rio', 'また組み上がっていく……！', { prio: 1 }); after(2.2, () => radio('gantetsu', '何度でも崩せ。中身を叩くまでだ。')); }
-  if (p === 5 && !G.run.saidLone) { G.run.saidLone = true; radio('rio', '崩した腕が戻っていく……！　両腕を続けて崩して！', { prio: 1 }); }
+  if (p === 1) radio('rio', 'Atire nas articulações brilhantes dos braços! Você deve conseguir derrubar o braço inteiro!', { prio: 1 });
+  if (p === 2) radio('rio', 'O crânio abriu! Mire no núcleo!', { prio: 2 });
+  if (p === 3) { radio('gashadokuro', '…Ossos… entregue seus ossos…', { prio: 2, hold: 1.2 }); kotaOr('Ainda está se mexendo!? Que persistente!', 'gantetsu', 'Ainda se move… resistente.'); }
+  if (p === 4 && !G.run.saidRebuild) { G.run.saidRebuild = true; kotaOr('Ele se montou de novo!?', 'rio', 'Está se remontando…!', { prio: 1 }); after(2.2, () => radio('gantetsu', 'Derrube-o quantas vezes for preciso. Só pare quando atingir o interior.')); }
+  if (p === 5 && !G.run.saidLone) { G.run.saidLone = true; radio('rio', 'O braço destruído está voltando…! Derrube os dois braços em sequência!', { prio: 1 }); }
 }
-function onBossCharge() { if (!saidCharge) { saidCharge = true; radio('gantetsu', '腕が来るぞ！　上か下へかわせ！', { prio: 2, hold: 1 }); } }
-function onBossDying() { radio('gashadokuro', 'ガ……ガガ……ホネ、ニ……カエ、ル……', { prio: 2, hold: 0.8 }); }
-function onBossPartDown(left) { if (left === 1) radio('rio', '片腕が崩れたわ！　もう片方も！', { prio: 1 }); }
+function onBossCharge() { if (!saidCharge) { saidCharge = true; radio('gantetsu', 'O braço está vindo! Desvie para cima ou para baixo!', { prio: 2, hold: 1 }); } }
+function onBossDying() { radio('gashadokuro', 'G… gaga… aos… ossos… retornar…', { prio: 2, hold: 0.8 }); }
+function onBossPartDown(left) { if (left === 1) radio('rio', 'Um braço caiu! Agora o outro!', { prio: 1 }); }
 
 // ------------------------------------------------------------ Definition
 export default {
   id: 'violet',
   no: 2,
-  title: 'VIOLET SARGASSO',
-  place: 'サルガッソ宙域',
-  sub: 'サルガッソ宙域　船の墓場',
-  resultSub: 'サルガッソ宙域 船の墓場 突破',
+  title: 'SARGAÇO VIOLETA',
+  place: 'SETOR SARGASSO',
+  sub: 'SETOR SARGASSO · CEMITÉRIO DE NAVES',
+  resultSub: 'SETOR SARGASSO · CEMITÉRIO DE NAVES · ATRAVESSADO',
   music: 'stage2',
   bossAt: 10750,
   checkpoints: [0, 6050, 10900],
@@ -423,12 +423,12 @@ export default {
   onExit() { clearRivals(); stopWarp(); SEQ.length = 0; },
   warm: () => [...rivalModels(), warpModel()],
   boss: {
-    id: 'gashadokuro', en: 'GASHADOKURO', title: '機械獣　ガシャドクロ', bar: '機械獣 ガシャドクロ', bannerAt: 4.4,
+    id: 'gashadokuro', en: 'GASHADOKURO', title: 'FERA MECÂNICA · GASHADOKURO', bar: 'FERA MECÂNICA GASHADOKURO', bannerAt: 4.4,
     introLines: [
-      { who: 'gashadokuro', text: '……ホネ、タリナイ。オマエノ、ホネモ……ヨコセ。', hold: 0.8 },
-      { who: 'rio', text: '残骸が集まって……骸骨になった！？', hold: 0.8 },
-      { who: 'gantetsu', text: '……昔話の「がしゃどくろ」そのものだな。', hold: 0.8 },
-      { who: 'hou', text: '以後、目標を「ガシャドクロ」と呼称する。各機、迎撃せよ！', hold: 1.2 },
+      { who: 'gashadokuro', text: '…Faltam ossos. Os seus também… entregue-os.', hold: 0.8 },
+      { who: 'rio', text: 'Os destroços se juntaram… e viraram um esqueleto!?', hold: 0.8 },
+      { who: 'gantetsu', text: '…É exatamente o gashadokuro das lendas.', hold: 0.8 },
+      { who: 'hou', text: 'O alvo será chamado de “Gashadokuro”. Todas as unidades, interceptar!', hold: 1.2 },
     ],
   },
   onBossPhase, onBossCharge, onBossDying, onBossPartDown,
@@ -436,41 +436,41 @@ export default {
   // The radio stays quiet while the gate is open: on phones the radio panel sits across the top of the screen.
   clearTime: 14.6,
   onClear(run) {
-    after(1.4, () => kotaOr('やったー！　骸骨、バラバラだ！', 'rio', '目標、沈黙。……やったわ、隊長。', { prio: 2 }));
-    after(2.6, () => radio('hou', 'よくやった。……待て、宙域の奥に巨大な重力反応！', { prio: 1, hold: 1.0 }));
+    after(1.4, () => kotaOr('Conseguimos! O esqueleto está em pedaços!', 'rio', 'Alvo neutralizado… conseguimos, comandante.', { prio: 2 }));
+    after(2.6, () => radio('hou', 'Muito bem… esperem, há uma reação gravitacional gigantesca no fundo do setor!', { prio: 1, hold: 1.0 }));
     after(4.4, () => { startWarp(); bigFlash(0.5, [0.8, 0.6, 1]); });
-    after(10.0, () => { radio('gantetsu', '……持っていかれたか。', { prio: 1, hold: 1.0 }); radio('rio', 'あれ……いったい何の骨なの？', { hold: 2.0 }); });
+    after(10.0, () => { radio('gantetsu', '…Foi levado.', { prio: 1, hold: 1.0 }); radio('rio', 'Aquilo… que tipo de ossos eram?', { hold: 2.0 }); });
   },
   clearShot: warpShot,
   onFragment() {
-    radio('rio', G.run.frags & 1 ? 'また、あの光……！　アクエリアのかけらと同じ金属よ。' : 'この光……古い金属のかけら？　難破船の積み荷かしら。', { prio: 1 });
+    radio('rio', G.run.frags & 1 ? 'De novo aquela luz… é o mesmo metal do fragmento de Aquelia.' : 'Esta luz… um fragmento de metal antigo? Talvez fosse carga de uma nave naufragada.', { prio: 1 });
   },
   absent(run) { return []; },   // Kota is back by the end of the mission in any case
   rank: { S: 120, A: 95, B: 65, medal: 110 },
-  resultNote(run) { return `カマイタチ隊 撃退 <b>${run.rivalsDown || 0}/3</b>` + (run.gotFrag ? '　槍のかけら <b>取得</b>' : ''); },
+  resultNote(run) { return `KAMaitachi derrotado <b>${run.rivalsDown || 0}/3</b>` + (run.gotFrag ? '　fragmento da lança <b>obtido</b>' : ''); },
   squadAfter(run, squad) { return squad & ~1; },   // Kota's repairs are done
 
   // ---- story mode
   map: { target: 'sargasso' },
   briefing: {
     lines: (carry) => [
-      { who: 'hou', text: 'ランサー隊、ミズチの残骸の信号を追った結果が出た。' },
-      { who: 'rio', text: '発信源はサルガッソ宙域。古い難破船が流れ着く「船の墓場」よ。' },
-      { who: 'rio', text: '信号は今も出続けてる。宙域の奥で、何かが動いてるわ。' },
-      { who: 'hou', text: '小惑星帯と残骸のあいだを抜け、発信源を突き止めろ。' },
-      ...(carry && carry.squad & 1 ? [{ who: 'hou', text: 'コタの機体は修理中だ。間に合いしだい、合流させる。' }] : []),
-      { who: 'hou', text: '何が待っているか、わからん。……気を抜くな、ランサー1。' },
+      { who: 'hou', text: 'Esquadrão Lancer, temos o resultado da investigação do sinal dos destroços de Mizuchi.' },
+      { who: 'rio', text: 'A origem é o SETOR SARGASSO, o “cemitério de naves” onde chegam naufrágios antigos.' },
+      { who: 'rio', text: 'O sinal continua ativo. Algo está se movendo no fundo do setor.' },
+      { who: 'hou', text: 'Atravesse o cinturão de asteroides e os destroços para localizar a origem do sinal.' },
+      ...(carry && carry.squad & 1 ? [{ who: 'hou', text: 'A nave de Kota está em reparos. Ele se juntará assim que estiver pronta.' }] : []),
+      { who: 'hou', text: 'Não sabemos o que nos espera… não baixe a guarda, Lancer 1.' },
     ],
-    objective: 'サルガッソ宙域を抜け、信号の発信源を突き止めよ',
+    objective: 'Atravesse o SETOR SARGASSO e descubra a origem do sinal',
   },
   talk: [
-    { who: 'rio', text: 'ガシャドクロの残骸を調べたわ。あれは、骨格を組み立てる現場の「番人」だったみたい。' },
-    { who: 'gantetsu', text: '……運び去られた骨は、どこへ行った。' },
-    { who: 'rio', text: 'ワープの行き先は追えなかった。でも、あの形……船の骨組みじゃない。生き物の骨格よ。' },
-    { who: 'kota', text: 'あんなにでっかい生き物なんて、いるわけないよね……？' },
-    { who: 'hou', text: '傭兵の言う「旦那」も気になる。……敵には、頭がいる。' },
-    { who: 'rio', text: '手がかりがもう一つ。機械獣が、惑星アリディアの古い遺跡を掘り返してるわ。' },
-    { who: 'hou', text: '次の目標はアリディアだ。ランサー隊、補給を急げ。' },
+    { who: 'rio', text: 'Examinei os destroços de Gashadokuro. Parece que ele era o “guardião” do local onde montavam esqueletos.' },
+    { who: 'gantetsu', text: '…Para onde foram levados os ossos?' },
+    { who: 'rio', text: 'Não consegui rastrear o destino do salto. Mas aquela forma… não era a estrutura de uma nave. Era o esqueleto de uma criatura.' },
+    { who: 'kota', text: 'Não pode existir uma criatura tão enorme… pode?' },
+    { who: 'hou', text: 'O “patrão” dos mercenários também me preocupa… o inimigo tem alguém no comando.' },
+    { who: 'rio', text: 'Há outra pista. As feras mecânicas estão escavando ruínas antigas no planeta Aridia.' },
+    { who: 'hou', text: 'O próximo alvo é Aridia. Esquadrão Lancer, acelerem o reabastecimento.' },
   ],
 
   // dev-build test bot: shoot the rivals too, and steer for the open hole of the rotating wreck

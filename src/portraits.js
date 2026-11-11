@@ -8,15 +8,15 @@
 // Every gradient/clipPath id is prefixed with the character id, so any number of portraits
 // can live in one document. Markup is built once per id and cached.
 export const CHARACTERS = {
-  kota:     { name: 'KOTA',     nameJa: 'コタ',     role: 'LANCER 2', color: '#ff8a3d' },
-  gantetsu: { name: 'GANTETSU', nameJa: 'ガンテツ', role: 'LANCER 3', color: '#b7c4a0' },
-  rio:      { name: 'RIO',      nameJa: 'リオ',     role: 'LANCER 4', color: '#5ee0c8' },
-  hou:      { name: 'HQ',       nameJa: 'ホウ司令', role: 'COMMAND',  color: '#ffd166' },
-  mizuchi:  { name: 'MIZUCHI',  nameJa: 'ミズチ',   role: 'UNKNOWN',  color: '#ff3355', enemy: true },
-  tsumuji:  { name: 'TSUMUJI',  nameJa: 'ツムジ',   role: 'KAMAITACHI 1', color: '#5fd18a', enemy: true },
-  kiri:     { name: 'KIRI',     nameJa: 'キリ',     role: 'KAMAITACHI 2', color: '#ff5d73', enemy: true },
-  hari:     { name: 'HARI',     nameJa: 'ハリ',     role: 'KAMAITACHI 3', color: '#ffd34d', enemy: true },
-  gashadokuro: { name: 'GASHADOKURO', nameJa: 'ガシャドクロ', role: 'UNKNOWN', color: '#e070ff', enemy: true },
+  kota:     { name: 'KOTA',     nameJa: 'KOTA',     role: 'LANCER 2', color: '#ff8a3d' },
+  gantetsu: { name: 'GANTETSU', nameJa: 'GANTETSU', role: 'LANCER 3', color: '#b7c4a0' },
+  rio:      { name: 'RIO',      nameJa: 'RIO',     role: 'LANCER 4', color: '#5ee0c8' },
+  hou:      { name: 'HQ',       nameJa: 'HOU', role: 'COMANDO',  color: '#ffd166' },
+  mizuchi:  { name: 'MIZUCHI',  nameJa: 'MIZUCHI',   role: 'DESCONHECIDO',  color: '#ff3355', enemy: true },
+  tsumuji:  { name: 'TSUMUJI',  nameJa: 'TSUMUJI',   role: 'KAMAITACHI 1', color: '#5fd18a', enemy: true },
+  kiri:     { name: 'KIRI',     nameJa: 'KIRI',     role: 'KAMAITACHI 2', color: '#ff5d73', enemy: true },
+  hari:     { name: 'HARI',     nameJa: 'HARI',     role: 'KAMAITACHI 3', color: '#ffd34d', enemy: true },
+  gashadokuro: { name: 'GASHADOKURO', nameJa: 'GASHADOKURO', role: 'DESCONHECIDO', color: '#e070ff', enemy: true },
 };
 
 const STYLE = '<style>.pm-open,.pe-closed{display:none}svg.open .pm-open,svg.blink .pe-closed{display:inline}svg.open .pm-closed,svg.blink .pe-open{display:none}</style>';

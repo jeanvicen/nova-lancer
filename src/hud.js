@@ -199,11 +199,11 @@ export function refreshTitle(info) {
   const t = titleInfo;
   if (!t) return;
   const b = t.best;
-  EL.best.innerHTML = b ? `BEST <b>${b.score.toLocaleString()}</b>　HITS <b>${b.hits}</b>　RANK <b>${b.rank}</b>` : 'BEST <b>0</b>';
+  EL.best.innerHTML = b ? `MELHOR <b>${b.score.toLocaleString()}</b>　ACERTOS <b>${b.hits}</b>　RANK <b>${b.rank}</b>` : 'MELHOR <b>0</b>';
   EL['mi-select'].hidden = !t.canSelect;
   EL['mi-continue'].hidden = !t.cont;
   if (t.cont) EL.contval.textContent = t.cont.label;
-  EL.newhint.textContent = t.hasSave ? 'NEW GAME · 上書き' : 'NEW GAME';
+  EL.newhint.textContent = t.hasSave ? 'NOVO JOGO · SOBRESCREVER' : 'NOVO JOGO';
   EL['tfoot-r'].textContent = t.footR;
 }
 function refreshSettings() {
@@ -211,9 +211,9 @@ function refreshSettings() {
   $('s-master').value = Math.round(S.master * 100);
   $('s-music').value = Math.round(S.music * 100);
   $('s-sfx').value = Math.round(S.sfx * 100);
-  $('s-invert').textContent = S.invertY ? 'ON' : 'OFF';
-  $('s-shake').textContent = S.shake ? 'ON' : 'OFF';
-  $('s-quality').textContent = S.quality.toUpperCase();
+  $('s-invert').textContent = S.invertY ? 'LIGADO' : 'DESLIGADO';
+  $('s-shake').textContent = S.shake ? 'LIGADO' : 'DESLIGADO';
+  $('s-quality').textContent = ({ auto: 'AUTOMÁTICO', low: 'BAIXA', medium: 'MÉDIA', high: 'ALTA' })[S.quality] || 'AUTOMÁTICO';
 }
 
 export function titlePressed() {
@@ -231,7 +231,7 @@ export function menuActive() { return !!activeMenu; }
 function initTouch() {
   const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
   Input.touchEnabled = isTouch;
-  if (isTouch) { document.body.classList.add('touch'); EL.press.textContent = 'TAP TO START'; }
+  if (isTouch) { document.body.classList.add('touch'); EL.press.textContent = 'TOQUE PARA COMEÇAR'; }
   let sid = null, ox = 0, oy = 0;
   EL.tstick.addEventListener('pointerdown', (e) => {
     sid = e.pointerId; ox = e.clientX; oy = e.clientY;
@@ -405,7 +405,7 @@ export function updateHUD(dt, rdt) {
   }
   if (run.goldRings !== lastGold) { [...EL.gold.children].forEach((i, k) => i.classList.toggle('on', k < run.goldRings)); lastGold = run.goldRings; }
   if (run.laser !== lastLaser) {
-    EL.laserlv.textContent = ['LASER · SINGLE', 'LASER · TWIN', 'LASER · HYPER'][run.laser];
+    EL.laserlv.textContent = ['LASER · ÚNICO', 'LASER · DUPLO', 'LASER · HÍPER'][run.laser];
     EL.laserlv.classList.toggle('hyper', run.laser === 2);
     lastLaser = run.laser;
   }
@@ -467,7 +467,7 @@ function drawCanvas(dt, rdt) {
         ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath(); ctx.stroke();
         ctx.restore();
         ctx.font = `600 ${11 * s}px Oxanium, sans-serif`; ctx.fillStyle = '#ff8a9a'; ctx.textAlign = 'center';
-        ctx.fillText('LOCK', pL.x, pL.y + r + 14 * s);
+        ctx.fillText('TRAVADO', pL.x, pL.y + r + 14 * s);
       }
     }
     ctx.shadowBlur = 0;

@@ -107,13 +107,13 @@ export function initScreens() {
 // opts: { password, carry (story only), onSortie, onBack }. briefing.lines may be a function of the carry (null outside the story).
 export function openBriefing(def, opts) {
   CB = opts;
-  $('br-no').textContent = `MISSION ${pad2(def.no)}`;
+  $('br-no').textContent = `MISSÃO ${pad2(def.no)}`;
   $('br-title').textContent = def.title;
   $('br-place').textContent = def.place;
   $('br-map').innerHTML = starMap(def.map?.target);
   $('br-obj').textContent = def.briefing.objective;
   $('br-pass').innerHTML = opts.password
-    ? `<span class="lbl">PASSWORD</span><b>${opts.password}</b><small>保存が消えたときは、タイトルの「ストーリー → パスワード」で、この面の始めから続けられます。</small>` : '';
+    ? `<span class="lbl">SENHA</span><b>${opts.password}</b><small>Se o salvamento for perdido, use “História → Senha” no título para continuar do início desta missão.</small>` : '';
   $('br-menu').hidden = true;
   $('br-skip').hidden = false;
   open('briefing', updateBriefing);
@@ -139,12 +139,12 @@ function updateBriefing(rdt) {
 
 // The Amatera system, seen from above. The mission's planet is ringed and labelled.
 const BODIES = [
-  { id: 'ignia', name: 'イグニア', r: 36, a: -40, col: '#ff6a3d', size: 4.5 },
-  { id: 'aridia', name: 'アリディア', r: 60, a: 205, col: '#f2b45a', size: 5.5 },
-  { id: 'aquelia', name: 'アクエリア', r: 86, a: 325, col: '#4fc8ff', size: 6.5 },
-  { id: 'silva', name: 'シルヴァ', r: 110, a: 62, col: '#5ed27a', size: 6 },
-  { id: 'sargasso', name: 'サルガッソ宙域', r: 132, a: 245, col: '#b28cff', belt: true },
-  { id: 'glacia', name: 'グラシア', r: 154, a: 148, col: '#d8f0ff', size: 5.5 },
+  { id: 'ignia', name: 'IGNIA', r: 36, a: -40, col: '#ff6a3d', size: 4.5 },
+  { id: 'aridia', name: 'ARIDIA', r: 60, a: 205, col: '#f2b45a', size: 5.5 },
+  { id: 'aquelia', name: 'AQUELIA', r: 86, a: 325, col: '#4fc8ff', size: 6.5 },
+  { id: 'silva', name: 'SILVA', r: 110, a: 62, col: '#5ed27a', size: 6 },
+  { id: 'sargasso', name: 'SETOR SARGASSO', r: 132, a: 245, col: '#b28cff', belt: true },
+  { id: 'glacia', name: 'GLACIA', r: 154, a: 148, col: '#d8f0ff', size: 5.5 },
 ];
 function starMap(target) {
   const cx = 200, cy = 132, k = 0.52, pos = (b, a = b.a) => [cx + b.r * Math.cos(a * Math.PI / 180), cy + b.r * k * Math.sin(a * Math.PI / 180)];
@@ -152,7 +152,7 @@ function starMap(target) {
     <defs><radialGradient id="map-sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffc24a"/><stop offset="1" stop-color="#ff7a1e" stop-opacity="0"/></radialGradient></defs>`;
   for (const b of BODIES) s += `<ellipse cx="${cx}" cy="${cy}" rx="${b.r}" ry="${b.r * k}" fill="none" stroke="${b.id === target ? 'rgba(127,231,255,.55)' : 'rgba(127,231,255,.16)'}" stroke-width="${b.belt ? 6 : 1}" ${b.belt ? 'stroke-dasharray="1 5"' : ''}/>`;
   s += `<circle cx="${cx}" cy="${cy}" r="34" fill="url(#map-sun)" opacity=".7"/><circle cx="${cx}" cy="${cy}" r="9" fill="#fff3c4"/>
-    <text x="${cx}" y="${cy + 26}" text-anchor="middle" font-size="8" fill="#ffd27a" letter-spacing="2">恒星アマテラ</text>`;
+    <text x="${cx}" y="${cy + 26}" text-anchor="middle" font-size="8" fill="#ffd27a" letter-spacing="2">ESTRELA AMATERA</text>`;
   for (const b of BODIES) {
     const on = b.id === target;
     if (b.belt) {
@@ -164,7 +164,7 @@ function starMap(target) {
     const [x, y] = pos(b);
     if (on) {
       s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="none" stroke="#7fe7ff" stroke-width="1.5"><animate attributeName="r" values="11;19;11" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
-        <text x="${(x + 18).toFixed(1)}" y="${(y - 10).toFixed(1)}" font-size="7" fill="#7fe7ff" letter-spacing="3" font-family="Oxanium, sans-serif">TARGET</text>
+        <text x="${(x + 18).toFixed(1)}" y="${(y - 10).toFixed(1)}" font-size="7" fill="#7fe7ff" letter-spacing="3" font-family="Oxanium, sans-serif">ALVO</text>
         <text x="${(x + 18).toFixed(1)}" y="${(y + 1).toFixed(1)}" font-size="11" font-weight="700" fill="#ffffff">${b.name}</text>`;
     } else {
       s += b.belt ? `<text x="${x.toFixed(1)}" y="${(y - 9).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="rgba(200,225,245,.65)">${b.name}</text>`
@@ -217,9 +217,9 @@ function updateStory(rdt) {
 // ============================================================ To be continued (the next mission isn't built yet)
 export function openTbc(nextNo, password, onTitle, afterClear) {
   CB = { onTitle };
-  $('tbc-head').textContent = afterClear ? 'MISSION COMPLETE' : 'STORY';
-  $('tbc-sub').textContent = `MISSION ${pad2(nextNo)} は準備中です`;
-  $('tbc-pass').innerHTML = password ? `<span class="lbl">PASSWORD</span><b>${password}</b><small>MISSION ${pad2(nextNo)} ができたら、「ストーリー → つづきから」か、このパスワードで続けられます。</small>` : '';
+  $('tbc-head').textContent = afterClear ? 'MISSÃO CONCLUÍDA' : 'HISTÓRIA';
+  $('tbc-sub').textContent = `MISSÃO ${pad2(nextNo)} está em preparação`;
+  $('tbc-pass').innerHTML = password ? `<span class="lbl">SENHA</span><b>${password}</b><small>Quando a MISSÃO ${pad2(nextNo)} estiver disponível, use “História → Continuar” ou esta senha para prosseguir.</small>` : '';
   open('tbc', () => updateMenus());
   setMenu(M.tbc); M.tbc.focus(0);
 }
@@ -232,11 +232,11 @@ export function openSelect(onPick, onBack) {
     const ok = !!(m.def && P.cleared[m.id]);
     const b = P.best[m.id];
     return `<button class="mi${ok ? '' : ' locked'}" data-act="${ok ? 'm' + m.no : 'locked'}">
-      <span class="m-no">MISSION ${pad2(m.no)}</span><span class="m-name">${ok ? m.title : '？？？'}</span>
-      <span class="m-best">${ok && b ? `BEST <b>${b.score.toLocaleString()}</b><br>RANK <b>${b.rank}</b>${b.medal ? '　MEDAL' : ''}${P.found?.[m.id] ? '　かけら<b>◆</b>' : ''}` : ''}</span>
+      <span class="m-no">MISSÃO ${pad2(m.no)}</span><span class="m-name">${ok ? m.title : '???'}</span>
+      <span class="m-best">${ok && b ? `MELHOR <b>${b.score.toLocaleString()}</b><br>CLASSE <b>${b.rank}</b>${b.medal ? '　MEDALHA' : ''}${P.found?.[m.id] ? '　FRAGMENTO<b>◆</b>' : ''}` : ''}</span>
       <span class="m-place">${ok ? m.place : ''}</span></button>`;
   }).join('');
-  $('sel-actions').innerHTML = '<button class="mi" data-act="back"><span>戻る</span><span class="en">BACK</span></button>';
+  $('sel-actions').innerHTML = '<button class="mi" data-act="back"><span>VOLTAR</span><span class="en">VOLTAR</span></button>';
   M.sel = new Menu($('sel-panel'), (act) => {
     if (act === 'back') { AudioSys.sfx('uiBack'); onBack(); }
     else if (act === 'locked') AudioSys.sfx('uiBack');
@@ -275,10 +275,10 @@ function pickChar(i, speak) {
   CH.blinkT = 1.5;
   $('ch-role').textContent = known ? `${p.group} · ${p.role}` : '？？？';
   $('ch-name').textContent = known ? p.nameJa : '？？？';
-  $('ch-en').textContent = known ? p.name : 'UNKNOWN';
+  $('ch-en').textContent = known ? p.name : 'DESCONHECIDO';
   $('ch-stats').innerHTML = known ? p.stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') : '';
-  $('ch-prof').textContent = known ? p.text : 'まだ出会っていません。';
-  $('ch-line').textContent = known && !p.line ? '（無線では喋らない）' : '';
+  $('ch-prof').textContent = known ? p.text : 'Você ainda não encontrou esta pessoa.';
+  $('ch-line').textContent = known && !p.line ? '(não fala pelo rádio)' : '';
   CH.voice = known && p.line ? { chars: [...p.line], shown: 0, t: speak ? 0 : -0.35, mouthT: 0, who: p.face } : null;
   CB.onFocus(known ? p.ship : null);
   if (speak) AudioSys.sfx('uiMove');
@@ -301,11 +301,11 @@ function updateChars(rdt) {
 // ============================================================ Password entry
 // Keyboard: type, Backspace, Enter, Esc. Pad: d-pad moves over the grid, A presses, B backs out. Touch: tap.
 const PW = { text: '', r: 0, c: 0 };
-const PW_ROWS = 4, PW_COLS = 8;   // 32 characters, then a row with 削除 and 決定
+const PW_ROWS = 4, PW_COLS = 8;   // 32 characters, then a row with delete and confirm
 function initPassword() {
   const grid = $('pw-grid');
   grid.innerHTML = [...PASSWORD_CHARS].map((ch, i) => `<button class="pw-key" data-r="${(i / PW_COLS) | 0}" data-c="${i % PW_COLS}">${ch}</button>`).join('')
-    + `<button class="pw-key wide" data-r="4" data-c="0">← 削除</button><button class="pw-key wide" data-r="4" data-c="4">決定 OK</button>`;
+    + `<button class="pw-key wide" data-r="4" data-c="0">← APAGAR</button><button class="pw-key wide" data-r="4" data-c="4">CONFIRMAR OK</button>`;
   for (const b of grid.querySelectorAll('.pw-key')) b.addEventListener('click', () => { if (active?.name !== 'password') return; PW.r = +b.dataset.r; PW.c = +b.dataset.c; pwPress(); });
   window.addEventListener('keydown', (e) => {
     if (active?.name !== 'password' || e.repeat) return;
@@ -352,11 +352,11 @@ function pwPress() {
   pwRender();
 }
 function pwOk() {
-  if (PW.text.length < 10) { AudioSys.sfx('uiBack'); pwMsg('10文字すべて入れてください', 'bad'); return; }
+  if (PW.text.length < 10) { AudioSys.sfx('uiBack'); pwMsg('Preencha os 10 caracteres', 'bad'); return; }
   const res = decodePassword(PW.text);
-  if (!res) { AudioSys.sfx('uiBack'); pwMsg('パスワードが違います', 'bad'); return; }
+  if (!res) { AudioSys.sfx('uiBack'); pwMsg('Senha incorreta', 'bad'); return; }
   AudioSys.sfx('uiSelect');
-  pwMsg(`MISSION ${pad2(res.stage + 1)} から再開します`, 'ok');
+  pwMsg(`MISSÃO ${pad2(res.stage + 1)}  será retomada a partir daqui`, 'ok');
   CB.onOk(res);
 }
 function updatePassword() {
