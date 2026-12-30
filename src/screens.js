@@ -153,6 +153,7 @@ function starMap(target) {
   for (const b of BODIES) s += `<ellipse cx="${cx}" cy="${cy}" rx="${b.r}" ry="${b.r * k}" fill="none" stroke="${b.id === target ? 'rgba(127,231,255,.55)' : 'rgba(127,231,255,.16)'}" stroke-width="${b.belt ? 6 : 1}" ${b.belt ? 'stroke-dasharray="1 5"' : ''}/>`;
   s += `<circle cx="${cx}" cy="${cy}" r="34" fill="url(#map-sun)" opacity=".7"/><circle cx="${cx}" cy="${cy}" r="9" fill="#fff3c4"/>
     <text x="${cx}" y="${cy + 26}" text-anchor="middle" font-size="8" fill="#ffd27a" letter-spacing="2">ESTRELA AMATERA</text>`;
+  if (target === 'amatera') s += `<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="#7fe7ff" stroke-width="1.5"><animate attributeName="r" values="14;26;14" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>`;
   for (const b of BODIES) {
     const on = b.id === target;
     if (b.belt) {

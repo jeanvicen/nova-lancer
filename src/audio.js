@@ -21,6 +21,8 @@
 // -----------------------------------------------------------------------------
 // 1. Utilities
 // -----------------------------------------------------------------------------
+import { EXTRA_SONGS } from './songs.js';
+
 const EPS = 0.0001;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -1121,6 +1123,12 @@ const VOICE_DEF = {
   tsumuji:  { f0: 290, spread: 0.13, form: 1.04, len: 0.058, wave: 'sawtooth', bounce: 0.2, gain: 0.9 },
   kiri:     { f0: 320, spread: 0.025, form: 1.08, len: 0.078, wave: 'sawtooth', bounce: -0.05, soft: 1900, gain: 0.85 },
   hari:     { f0: 540, spread: 0.09, form: 1.3, len: 0.05, wave: 'sawtooth', bounce: 0.07, soft: 2600, vib: [7.5, 0.035], gain: 0.7 },
+  ibuki:    { f0: 270, spread: 0.05, form: 1.0, len: 0.08, wave: 'sawtooth', bounce: -0.03, soft: 1800, gain: 0.95 },
+  tsuchigumo: { f0: 96, spread: 0.12, form: 1.25, len: 0.06, wave: 'square', bounce: 0.1, ring: 293, noise: 0.35, gain: 0.8 },
+  yukionna: { f0: 430, spread: 0.03, form: 1.15, len: 0.1, wave: 'sawtooth', bounce: 0, ring: 660, soft: 2200, vib: [5, 0.06], gain: 0.75 },
+  nue:      { f0: 180, spread: 0.22, form: 1.1, len: 0.065, wave: 'square', bounce: 0.25, ring: 151, noise: 0.3, gain: 0.8 },
+  orochi:   { f0: 66, spread: 0.05, form: 0.72, len: 0.1, wave: 'square', bounce: -0.04, ring: 97, fry: 27, noise: 0.35, gain: 0.95 },
+  kuubou:   { f0: 58, spread: 0.02, form: 0.7, len: 0.12, wave: 'sawtooth', bounce: 0, ring: 71, vib: [3, 0.04], gain: 1 },
   gashadokuro: { f0: 82, spread: 0.04, form: 0.78, len: 0.09, wave: 'square', bounce: -0.02, ring: 211, fry: 31, noise: 0.25, gain: 0.85 },
 };
 const FORMANTS = {
@@ -2087,6 +2095,8 @@ const SONGS = {
     },
   },
 };
+
+Object.assign(SONGS, EXTRA_SONGS);
 
 // Variations built from existing sections.
 {

@@ -33,10 +33,10 @@ export const PROFILES = [
     line: 'Não force, Lancer 1.',
   },
   {
-    id: 'ibuki', group: 'DESCONHECIDO', role: 'DESCONHECIDO', nameJa: 'IBUKI', name: 'IBUKI', face: 'ibuki', ship: null, known: false,
+    id: 'ibuki', group: 'ANTIGO ESQUADRÃO LANCER', role: 'EX-LANCER 1', nameJa: 'IBUKI', name: 'IBUKI', face: 'ibuki', ship: null, known: false,
     stats: [['ESPÉCIE', 'LEOPARDO-DAS-NEVES'], ['IDADE', '38']],
-    text: 'Uma piloto desconhecida que viaja em uma nave negra.',
-    line: null,
+    text: 'Comandante do antigo Esquadrão Lancer, desaparecida há cinco anos. Reapareceu a bordo de uma nave negra, com a mente presa à voz do “patrão”. Voa como ninguém: foi ela quem ensinou a Gantetsu o giro que ele ensinou a você.',
+    line: 'Lancer 1. Você voa bem. Não pare agora.',
   },
   {
     id: 'tsumuji', group: 'ESQUADRÃO KAMAITACHI', role: 'KAMAITACHI 1', nameJa: 'TSUMUJI', name: 'TSUMUJI', face: 'tsumuji', ship: null, known: false,
@@ -67,5 +67,35 @@ export const PROFILES = [
     stats: [['LENDA', 'Gashadokuro: esqueleto gigante'], ['APARIÇÃO', 'SETOR SARGASSO']],
     text: 'Uma fera mecânica em forma de esqueleto gigante, formada pelos destroços reunidos de naves naufragadas no cemitério de naves. Se as articulações dos braços forem destruídas, ela desmorona, mas se recompõe depois de algum tempo. Há um núcleo dentro do crânio.',
     line: '…Ossos insuficientes. Seus ossos também… entregue-os.',
+  },
+  {
+    id: 'tsuchigumo', group: 'FERA MECÂNICA', role: 'FERA MECÂNICA', nameJa: 'TSUCHIGUMO', name: 'TSUCHIGUMO', face: 'tsuchigumo', ship: null, known: false,
+    stats: [['LENDA', 'Tsuchigumo: aranha-da-terra'], ['APARIÇÃO', 'PLANETA ARIDIA']],
+    text: 'Uma aranha mecânica gigante que dorme sob as ruínas de Aridia. As juntas das patas sustentam a couraça do abdômen: quebre todas e o núcleo aparece. Cospe teias de tiros e investe quando encurralada.',
+    line: '…Presa… na… teia…',
+  },
+  {
+    id: 'yukionna', group: 'FERA MECÂNICA', role: 'FERA MECÂNICA', nameJa: 'YUKI-ONNA', name: 'YUKI-ONNA', face: 'yukionna', ship: null, known: false,
+    stats: [['LENDA', 'Yuki-onna: mulher da neve'], ['APARIÇÃO', 'PLANETA GLACIA']],
+    text: 'Uma fera mecânica de gelo e silêncio que canta no meio da nevasca. Leques de cristal protegem o coração congelado. Seus tiros em espiral são tão bonitos quanto perigosos.',
+    line: '…Durmam… na neve…',
+  },
+  {
+    id: 'nue', group: 'FERA MECÂNICA', role: 'FERA MECÂNICA', nameJa: 'NUE', name: 'NUE', face: 'nue', ship: null, known: false,
+    stats: [['LENDA', 'Nue: quimera do trovão'], ['APARIÇÃO', 'PLANETA SILVA']],
+    text: 'Rosto de macaco, corpo de tigre e cauda de cobra. Vive no olho da tempestade artificial de Silva e chama raios com os tambores que carrega nas costas.',
+    line: 'HYOOO… O trovão tem fome!',
+  },
+  {
+    id: 'orochi', group: 'FERA MECÂNICA', role: 'FERA MECÂNICA', nameJa: 'YAMATA NO OROCHI', name: 'YAMATA NO OROCHI', face: 'orochi', ship: null, known: false,
+    stats: [['LENDA', 'Yamata no Orochi: serpente de oito cabeças'], ['APARIÇÃO', 'PLANETA IGNIA']],
+    text: 'O esqueleto roubado do Sargaço, recoberto de metal derretido na forja de Ignia. Oito cabeças, um só coração. Cabeças cortadas voltam a crescer.',
+    line: 'NÓS SOMOS OITO.',
+  },
+  {
+    id: 'kuubou', group: 'FERA MECÂNICA', role: 'FERA MECÂNICA', nameJa: 'KUUBOU', name: 'KUUBOU', face: 'kuubou', ship: null, known: false,
+    stats: [['LENDA', 'O vazio entre as estrelas'], ['APARIÇÃO', 'ESTRELA AMATERA']],
+    text: 'O “patrão”. Não é máquina nem criatura: é uma fome antiga que devora estrelas e fala dentro da cabeça de quem está sozinho. Só abre o olho para se alimentar.',
+    line: '…Que luz pequena vocês são…',
   },
 ];

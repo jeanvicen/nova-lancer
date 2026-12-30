@@ -17,6 +17,12 @@ export const CHARACTERS = {
   kiri:     { name: 'KIRI',     nameJa: 'KIRI',     role: 'KAMAITACHI 2', color: '#ff5d73', enemy: true },
   hari:     { name: 'HARI',     nameJa: 'HARI',     role: 'KAMAITACHI 3', color: '#ffd34d', enemy: true },
   gashadokuro: { name: 'GASHADOKURO', nameJa: 'GASHADOKURO', role: 'DESCONHECIDO', color: '#e070ff', enemy: true },
+  ibuki:    { name: 'IBUKI',    nameJa: 'IBUKI',    role: 'EX-LANCER 1', color: '#ff5a6e' },
+  tsuchigumo: { name: 'TSUCHIGUMO', nameJa: 'TSUCHIGUMO', role: 'FERA MECÂNICA', color: '#ffb347', enemy: true },
+  yukionna: { name: 'YUKI-ONNA', nameJa: 'YUKI-ONNA', role: 'FERA MECÂNICA', color: '#9fe4ff', enemy: true },
+  nue:      { name: 'NUE',      nameJa: 'NUE',      role: 'FERA MECÂNICA', color: '#b8ff5a', enemy: true },
+  orochi:   { name: 'OROCHI',   nameJa: 'YAMATA NO OROCHI', role: 'FERA MECÂNICA', color: '#ff6a3d', enemy: true },
+  kuubou:   { name: 'KUUBOU',   nameJa: 'KUUBOU',   role: 'O VAZIO', color: '#c58cff', enemy: true },
 };
 
 const STYLE = '<style>.pm-open,.pe-closed{display:none}svg.open .pm-open,svg.blink .pe-closed{display:inline}svg.open .pm-closed,svg.blink .pe-open{display:none}</style>';
@@ -377,6 +383,77 @@ ${cranium}${sockets}<g class="pe-open">${eyeOpen}</g><g class="pe-closed">${eyeS
 <g class="pm-closed">${jawC}</g><g class="pm-open">${jawO}</g>${glitch}`);
 }
 
+// ---------------------------------------------------------------- IBUKI (snow leopard)
+function ibuki() {
+  const O = '#1a1c24', H = 'M64 24 C86 24 102 38 103 56 C104 72 94 84 84 91 C78 95 71 97 64 97 C57 97 50 95 44 91 C34 84 24 72 25 56 C26 38 42 24 64 24 Z';
+  const defs = `<radialGradient id="ibuki-fur" cx=".45" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#dfe4ec"/><stop offset="1" stop-color="#a3adbd"/></radialGradient>
+<radialGradient id="ibuki-eye" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#d8fbff"/><stop offset=".55" stop-color="#3fa7c9"/><stop offset="1" stop-color="#0a1a2a"/></radialGradient>
+<linearGradient id="ibuki-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#343843"/><stop offset="1" stop-color="#14161c"/></linearGradient><clipPath id="ibuki-clip"><path d="${H}"/></clipPath>`;
+  const spots = [[64, 33, 4], [51, 36, 3.4], [77, 36, 3.4], [40, 46, 3], [88, 46, 3], [33, 60, 2.6], [95, 60, 2.6], [36, 74, 2.6], [92, 74, 2.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#4d5666" stroke-width="2.2" stroke-dasharray="${r * 2.2} 2"/>`).join('');
+  const ear = `<path d="M30 42 C24 32 28 21 36 21 C43 21 49 27 50 33 Z" fill="#a3adbd" stroke="${O}" stroke-width="1.5"/><path d="M34 38 C31 31 33 26 37 26 C41 26 44 29 45 33 Z" fill="#4a3f4a"/>`;
+  const suit = `<path d="M8 128 C10 110 28 101 46 97 L82 97 C100 101 118 110 120 128 Z" fill="url(#ibuki-suit)" stroke="${O}" stroke-width="1.5"/><path d="M46 98 L64 116 L82 98 L76 94 L52 94 Z" fill="#c4162a" stroke="${O}" stroke-width="1.2"/><path d="M20 128 L30 107 M108 128 L98 107" stroke="#c4162a" stroke-width="2.4"/>`;
+  const eye = `<path d="M39 56 C43 49 54 49 57 57 C53 62 43 63 39 56 Z" fill="#fff" stroke="${O}" stroke-width="1.6"/><circle cx="49" cy="56.4" r="4.7" fill="url(#ibuki-eye)"/><ellipse cx="49" cy="56.4" rx="1.5" ry="3.4" fill="#0a1018"/><circle cx="47.4" cy="54.4" r="1.3" fill="#fff"/><path d="M38 55 C43 47 54 48 58 56" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  return wrap('ibuki', defs, `${suit}${both(ear)}<path d="${H}" fill="url(#ibuki-fur)"/><g clip-path="url(#ibuki-clip)">${spots}</g>
+<path d="M64 66 C76 66 83 73 82 81 C80 90 72 95 64 95 C56 95 48 90 46 81 C45 73 52 66 64 66 Z" fill="#fff"/><path d="${H}" fill="none" stroke="${O}" stroke-width="1.6"/>
+<path d="M41 46 Q48 42 56 46 M72 46 Q80 42 87 46" stroke="#5a6373" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<g class="pe-open">${both(eye)}</g><g class="pe-closed">${both(`<path d="M39 58 Q48 63 57 58" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`)}</g>
+<path d="M82 40 L94 70" stroke="#c98a92" stroke-width="2" stroke-linecap="round"/><path d="M58 69 Q64 65 70 69 Q68 75 64 75 Q60 75 58 69 Z" fill="#c77f8a" stroke="${O}" stroke-width="1"/>
+<g class="pm-closed"><path d="M64 75 V80 M54 82 Q60 85 64 80 Q68 85 74 82" stroke="${O}" stroke-width="1.7" fill="none" stroke-linecap="round"/></g><g class="pm-open"><path d="M54 81 Q64 85 74 81 Q73 91 64 91 Q55 91 54 81 Z" fill="#5a1a26" stroke="${O}" stroke-width="1.5"/><path d="M57 83 L59 87 L61 84 M71 83 L69 87 L67 84" fill="#fff"/></g>
+<g stroke="#fff" stroke-width=".9" opacity=".8"><path d="M46 79 L28 76 M46 82 L29 85 M82 79 L100 76 M82 82 L99 85"/></g>`);
+}
+
+// ---------------------------------------------------------------- Mechanical beasts of missions 03–07: a shared
+// machine-face kit (aura, plates, glowing eyes, light-filled jaw) around one silhouette each.
+function beast(id, C, { plate, dark, back = '', head, eyes, mouth, front = '' }) {
+  const K = '#0a0a10';
+  const defs = `<radialGradient id="${id}-aura" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${C}" stop-opacity=".42"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${plate[0]}"/><stop offset="1" stop-color="${plate[1]}"/></linearGradient>
+<linearGradient id="${id}-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dark[0]}"/><stop offset="1" stop-color="${dark[1]}"/></linearGradient>
+<radialGradient id="${id}-eye"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${C}"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient>`;
+  const P = (d, f = 'plate') => `<path d="${d}" fill="url(#${id}-${f})" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const L = (d, w = 1) => `<path d="${d}" stroke="${C}" stroke-width="${w * 3}" fill="none" opacity=".28" stroke-linecap="round"/><path d="${d}" stroke="${C}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  const E = eyes.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 2.6}" fill="url(#${id}-eye)" opacity=".6"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}-eye)"/><circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="#fff"/>`).join('');
+  const shut = eyes.map(([x, y, r]) => `<path d="M${x - r} ${y} H${x + r}" stroke="${C}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+  const kit = { P, L, both, K };
+  return wrap(id, defs, `<rect width="128" height="128" fill="url(#${id}-aura)"/>${typeof back === 'function' ? back(kit) : back}${head(kit)}<g class="pe-open">${E}</g><g class="pe-closed">${shut}</g>
+<g class="pm-closed">${mouth(kit, 0)}</g><g class="pm-open">${mouth(kit, 1)}</g>${typeof front === 'function' ? front(kit) : front}`);
+}
+const tsuchigumo = () => beast('tsuchigumo', '#ffb347', {
+  plate: ['#b98a4c', '#5c3c1e'], dark: ['#5a3c22', '#1e140c'],
+  back: ({ P, both }) => both(P('M40 70 L16 44 L4 60 L2 54 L15 34 L46 60 Z', 'dark') + P('M40 82 L14 78 L4 104 L0 98 L10 70 L44 72 Z', 'dark') + P('M44 92 L24 104 L22 126 L16 126 L18 100 L42 84 Z', 'dark')),
+  head: ({ P, L, both }) => P('M64 18 C90 18 102 40 98 62 C95 82 82 94 64 96 C46 94 33 82 30 62 C26 40 38 18 64 18 Z') + P('M64 24 L74 42 L64 54 L54 42 Z', 'dark') + both(L('M36 44 Q44 32 54 28')) + L('M64 30 V48', 1.4),
+  eyes: [[50, 62, 5.5], [78, 62, 5.5], [40, 54, 3.4], [88, 54, 3.4], [56, 74, 2.6], [72, 74, 2.6]],
+  mouth: ({ P, both, L }, o) => (o ? L('M54 90 Q64 98 74 90', 2.4) : '') + both(P(o ? 'M52 84 L38 98 L46 116 L52 100 L60 92 Z' : 'M54 84 L46 98 L58 112 L58 98 L62 90 Z', 'dark')),
+});
+const yukionna = () => beast('yukionna', '#9fe4ff', {
+  plate: ['#f4fbff', '#a9c4da'], dark: ['#5f7f9c', '#1c2c40'],
+  back: ({ P }) => P('M64 8 C98 8 110 40 106 74 L118 128 L10 128 L22 74 C18 40 30 8 64 8 Z', 'dark'),
+  head: ({ P, L, both }) => P('M64 24 C84 24 94 40 92 60 C90 82 76 98 64 102 C52 98 38 82 36 60 C34 40 44 24 64 24 Z') + both(P('M64 16 C44 16 32 34 34 62 C40 48 50 36 64 32 Z', 'dark')) + both(P('M34 20 L26 2 L42 14 Z M22 36 L6 24 L24 28 Z')) + L('M64 34 V46 M58 40 H70') + both(L('M44 72 L48 84', 0.8)),
+  eyes: [[51, 63, 4.6], [77, 63, 4.6]],
+  mouth: ({ L }, o) => o ? '<ellipse cx="64" cy="87" rx="6" ry="7" fill="#dff8ff"/>' + L('M58 87 Q64 78 70 87', 0.9) : L('M57 87 H71', 1.4),
+});
+const nue = () => beast('nue', '#b8ff5a', {
+  plate: ['#8a6a48', '#3c2a1c'], dark: ['#4a5a34', '#161e10'],
+  back: ({ P, L }) => P('M20 128 C4 96 10 40 36 22 L30 10 L48 18 L64 6 L80 18 L98 10 L92 22 C118 40 124 96 108 128 Z', 'dark') + L('M16 60 L26 66 L18 76 L30 84 M112 60 L102 66 L110 76 L98 84', 1.2),
+  head: ({ P, L, both }) => P('M64 28 C88 28 98 46 94 66 C92 86 80 100 64 102 C48 100 36 86 34 66 C30 46 40 28 64 28 Z') + P('M64 60 C80 60 86 74 82 86 C78 96 70 98 64 98 C58 98 50 96 46 86 C42 74 48 60 64 60 Z', 'dark') + both(P('M36 48 L60 56 L58 48 L40 38 Z', 'dark')) + both(L('M40 78 L32 74 M42 86 L34 88')) + L('M58 72 L62 76 M70 72 L66 76', 1.4),
+  eyes: [[50, 58, 5], [78, 58, 5]],
+  mouth: ({ L }, o) => o ? '<path d="M50 82 L78 82 L74 96 L54 96 Z" fill="#e6ffb8"/><path d="M52 82 L56 90 L60 82 M68 82 L72 90 L76 82" fill="#1a1a14"/>' : L('M50 86 L56 83 L60 87 L64 83 L68 87 L72 83 L78 86', 1.5),
+});
+const orochi = () => beast('orochi', '#ff6a3d', {
+  plate: ['#6a5a5c', '#2a2022'], dark: ['#4a2a26', '#160c0c'],
+  back: ({ P, both }) => both(P('M36 128 C12 100 34 70 14 46 L4 50 L8 34 L24 32 L28 44 C46 72 30 98 54 128 Z', 'dark') + '<circle cx="15" cy="40" r="2.2" fill="#ffb08a"/>'),
+  head: ({ P, L, both }) => both(P('M46 34 L30 4 L58 26 Z M36 50 L12 34 L38 40 Z', 'dark')) + P('M64 22 L88 40 L94 62 L80 82 L64 90 L48 82 L34 62 L40 40 Z') + both(L('M42 44 L58 38 M40 66 L52 78')) + L('M64 26 V46', 1.6),
+  eyes: [[50, 56, 5.2], [78, 56, 5.2]],
+  mouth: ({ P }, o) => (o ? '<path d="M46 82 L82 82 L76 106 L52 106 Z" fill="#ffd08a"/>' : '') + P(o ? 'M46 100 L64 106 L82 100 L74 120 L54 120 Z' : 'M48 86 L64 93 L80 86 L74 106 L54 106 Z', 'dark') + '<path d="M50 82 L54 94 L58 85 M78 82 L74 94 L70 85" fill="#e8dcd0" stroke="#0a0a10"/>',
+});
+const kuubou = () => beast('kuubou', '#c58cff', {
+  plate: ['#2c1c44', '#0a0614'], dark: ['#1a1030', '#04020a'],
+  back: ({ L }) => '<circle cx="64" cy="62" r="58" fill="#05030c" stroke="#ffb060" stroke-width="2.5"/><circle cx="64" cy="62" r="61" fill="none" stroke="#ff7a3a" stroke-width="5" opacity=".35"/>' + L('M8 62 A56 30 0 0 0 120 62', 1),
+  head: ({ P, L }) => P('M14 62 C34 34 94 34 114 62 C94 90 34 90 14 62 Z') + L('M14 62 C34 34 94 34 114 62 C94 90 34 90 14 62 Z', 1.2) + '<circle cx="64" cy="62" r="23" fill="#120626" stroke="#e0b8ff" stroke-width="1.5"/>',
+  eyes: [[64, 62, 13]],
+  mouth: ({ L }, o) => L(o ? 'M34 104 Q64 126 94 104' : 'M42 108 Q64 114 86 108', o ? 3 : 1.4),
+});
+
 // ---------------------------------------------------------------- fallback (unknown caller)
 function noSignal() {
   const bars = [[14, 3], [37, 1.4], [61, 2.2], [88, 1.2], [109, 2.6]].map(([y, h], i) => `<rect x="${i % 2 ? 0 : 20}" y="${y}" width="${i % 2 ? 108 : 88}" height="${h}" fill="#9fb4d8" opacity=".22"/>`).join('');
@@ -385,7 +462,7 @@ function noSignal() {
 <g class="pm-closed"><path d="M58 74 H70" stroke="#7fb2ff" stroke-width="2" stroke-linecap="round"/></g><g class="pm-open"><rect x="58" y="71" width="12" height="6" rx="3" fill="#7fb2ff"/></g>${bars}`);
 }
 
-const BUILDERS = { kota, gantetsu, rio, hou, mizuchi, tsumuji, kiri, hari, gashadokuro };
+const BUILDERS = { kota, gantetsu, rio, hou, mizuchi, tsumuji, kiri, hari, gashadokuro, ibuki, tsuchigumo, yukionna, nue, orochi, kuubou };
 const ALIASES = { hq: 'hou' };
 const cache = {};
 

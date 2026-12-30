@@ -185,7 +185,7 @@ function updateChargeShots(dt) {
     }
     if (S.life > 0 && S.p.y < groundHeight(S.p.x, S.p.z)) S.life = 0;
     if (S.life <= 0) {
-      detonate(S.p, 26, 12, 'charge');
+      detonate(S.p, G.run.spear ? 34 : 26, G.run.spear ? 24 : 12, 'charge', G.run.spear ? [4, 3, 1] : undefined);   // the whole spear doubles it
       AudioSys.sfx('explodeM', { pitch: 1.2 });
       chargeShots.splice(i, 1);
       continue;

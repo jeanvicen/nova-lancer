@@ -15,7 +15,7 @@ export function initHUD() {
   for (const id of ['hud', 'hudc', 'g-shield', 'g-boost', 'gold', 'lives', 'hits', 'score', 'bombs', 'laserlv', 'boss', 'bossfill', 'bossghost', 'tip', 'radio', 'rface', 'rname', 'rtext',
     'banner', 'warning', 'title', 'press', 'mainmenu', 'diffval', 'best', 'controls', 'settings', 'pause', 'gameover', 'results', 'loading', 'loadfill', 'loadmsg',
     'resgrid', 'restotal', 'rank', 'rankmeta', 'medal', 'touch', 'tstick', 'tknob', 'tpause', 'go-sub', 'bossen', 'bossja', 'ressub',
-    'briefing', 'talk', 'story', 'tbc', 'select', 'chars', 'password', 'storymenu', 'mi-select', 'mi-continue', 'contval', 'newhint', 'tfoot-r',
+    'briefing', 'talk', 'story', 'tbc', 'select', 'chars', 'password', 'storymenu', 'mi-select', 'mi-rush', 'rushval', 'paintval', 'install', 'mi-continue', 'contval', 'newhint', 'tfoot-r',
     'res-next', 'res-again', 'res-select']) EL[id] = $(id);
   EL.shieldFill = EL['g-shield'].querySelector('.g-fill');
   EL.shieldGhost = EL['g-shield'].querySelector('.g-ghost');
@@ -40,7 +40,7 @@ export function setLoading(frac, msg) {
 }
 
 // ============================================================ Screens
-const SCREENS = ['title', 'controls', 'settings', 'pause', 'gameover', 'results', 'loading', 'briefing', 'talk', 'story', 'tbc', 'select', 'chars', 'password'];
+const SCREENS = ['title', 'controls', 'settings', 'pause', 'gameover', 'results', 'loading', 'briefing', 'talk', 'story', 'tbc', 'select', 'chars', 'password', 'install'];
 export function showScreen(name) {
   for (const s of SCREENS) EL[s].classList.toggle('on', s === name);
   const menu = MENUS[name];
@@ -104,6 +104,9 @@ function initMenus() {
   MENUS.title = new Menu(EL.mainmenu, (act, dir) => {
     if (act === 'story') { AudioSys.sfx('uiSelect'); showTitleMenu('story'); }
     else if (act === 'select') { AudioSys.sfx('uiSelect'); MENU_CB.select?.(); }
+    else if (act === 'rush') MENU_CB.rush?.();
+    else if (act === 'paint') MENU_CB.paint?.(dir || 1);
+    else if (act === 'install') MENU_CB.install?.();
     else if (act === 'chars') { AudioSys.sfx('uiSelect'); MENU_CB.chars?.(); }
     else if (act === 'diff') {
       const keys = Object.keys(DIFF);
@@ -119,6 +122,7 @@ function initMenus() {
     else MENU_CB.story?.(act);
   });
   MENUS.controls = new Menu(EL.controls, (act) => { if (act === 'back') closeSub(); });
+  MENUS.install = new Menu(EL.install, (act) => { if (act === 'back') closeSub(); });
   MENUS.settings = new Menu(EL.settings, (act, dir, input) => {
     const S = G.settings;
     if (act.startsWith('vol-')) {
@@ -159,7 +163,7 @@ function initMenus() {
   refreshSettings();
 }
 
-function openSub(name, from) {
+export function openSub(name, from) {
   AudioSys.sfx('uiSelect');
   menuStack.push(from);
   showScreen(name);
@@ -173,7 +177,7 @@ function closeSub() {
 }
 export function menuBack() {
   // Escape / back button inside menus
-  const onSub = EL.controls.classList.contains('on') || EL.settings.classList.contains('on');
+  const onSub = EL.controls.classList.contains('on') || EL.settings.classList.contains('on') || EL.install.classList.contains('on');
   if (onSub) { closeSub(); return true; }
   if (EL.title.classList.contains('on') && !EL.storymenu.hidden) { AudioSys.sfx('uiBack'); showTitleMenu('main', 'story'); return true; }
   return false;
@@ -201,6 +205,9 @@ export function refreshTitle(info) {
   const b = t.best;
   EL.best.innerHTML = b ? `MELHOR <b>${b.score.toLocaleString()}</b>　ACERTOS <b>${b.hits}</b>　RANK <b>${b.rank}</b>` : 'MELHOR <b>0</b>';
   EL['mi-select'].hidden = !t.canSelect;
+  EL['mi-rush'].hidden = !t.rush;
+  EL.rushval.textContent = t.rush || '';
+  EL.paintval.textContent = t.paint;
   EL['mi-continue'].hidden = !t.cont;
   if (t.cont) EL.contval.textContent = t.cont.label;
   EL.newhint.textContent = t.hasSave ? 'NOVO JOGO · SOBRESCREVER' : 'NOVO JOGO';

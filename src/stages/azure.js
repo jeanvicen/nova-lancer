@@ -311,7 +311,7 @@ function script(at) {
   // ===== OCEAN =====
   at(120, () => radio('hou', 'Aqui é Hou. Formação de aeronaves não identificadas detectada. Todas as unidades, interceptar!', { hold: 2.2 }));
   at(520, () => radio('kota', 'Isso! Vamos nessa! Comandante, vou ficar bem na sua cola!'));
-  at(330, () => tip(`${K('W')}${K('A')}${K('S')}${K('D')} / setas: movimento　${K('J')} / ${K('Space')}: tiro`, 6, 'arraste o canto inferior esquerdo para mover / FOgo para atirar'));
+  at(330, () => tip(`${K('W')}${K('A')}${K('S')}${K('D')} / setas: movimento　${K('J')} / ${K('Space')}: tiro`, 6, 'arraste o canto inferior esquerdo para mover / FOGO para atirar'));
   at(WING_REAR_AT, () => setWingStance('rear', 0.5));   // after Kota's "I'll stick with you": the squadron drops back to cover the leader
   at(700, () => { vWing('dart', 5, 760, 20, { noFire: true }); });
   at(820, () => radio('gantetsu', 'Formação inimiga à frente. Mantenha a calma e derrube uma nave por vez.'));
@@ -323,7 +323,7 @@ function script(at) {
   at(2350, () => radio('gantetsu', 'Um arco de pedra. Atravesse por baixo!'));
   at(2500, () => { holders('raptor', 2, 170); });
   at(2560, () => { radio('gantetsu', 'Você pode repelir tiros inimigos rolando. Pressione rapidamente duas vezes uma tecla de inclinação!', { prio: 1 }); tip(`${K('Q')} / ${K('E')} duas vezes rapidamente: rolagem (repele tiros inimigos)`, 7, 'Botão ROLAR: rolagem (repele tiros inimigos)'); });
-  at(3000, () => { ringOf('drone', 8, 190, { r: 20 }); radio('rio', 'Segure o tiro para carregar! Trave nos alvos e exploda todos de uma vez!', { prio: 1 }); tip(`segure o TIRO → solte ao concluir a carga: tiro teleguiado`, 7, 'segure FOgo → solte: tiro teleguiado'); });
+  at(3000, () => { ringOf('drone', 8, 190, { r: 20 }); radio('rio', 'Segure o tiro para carregar! Trave nos alvos e exploda todos de uma vez!', { prio: 1 }); tip(`segure o TIRO → solte ao concluir a carga: tiro teleguiado`, 7, 'segure FOGO → solte: tiro teleguiado'); });
   at(3400, () => { holders('carrier', 1, 150, { carry: 'laser', carryIndex: 0, stay: 8, v: 24 }); snake('dart', 3, 650, -20, 26); radio('kota', 'Aquele cargueiro está levando alguma coisa! Derrube-o!'); });
   at(3850, () => rescueKota());
   at(4300, () => { fromBehind('interceptor', 4, { stay: 5 }); });

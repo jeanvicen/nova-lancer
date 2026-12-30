@@ -17,6 +17,9 @@ import { initBoss, useBoss, BOSS } from './boss.js';
 import { updateFlybys, clearFlybys } from './flyby.js';
 import { initLevel, loadStageScript, startLevel, updateLevel } from './level.js';
 import { STAGES, MISSIONS, PROLOGUE } from './stages/index.js';
+import { ENDING, TRUE_ENDING, spearWhole } from './story.js';
+import { PAINTS, applyPaint, paintUnlocked } from './paints.js';
+import { initInstall } from './install.js';
 import { CAMP, freshCarry, progress, saveProgress, saveStoryPoint, recordClear, markSeen, encodePassword } from './campaign.js';
 import {
   initScreens, updateScreens, screenActive, closeScreens, openBriefing, openTalk, openStory, openTbc, openSelect, openChars, openPassword,
@@ -51,6 +54,7 @@ async function boot() {
   const app = document.getElementById('app');
   initHUD();
   initScreens();
+  initInstall();
   setLoading(0.05, 'RENDERIZADOR');
   await nextFrame();
   initRenderer(app);
@@ -69,6 +73,8 @@ async function boot() {
   initWingmen();
   ship = new PlayerShip();
   G.player = ship;
+  if (!paintUnlocked(G.settings.paint)) G.settings.paint = 0;
+  applyPaint(ship, G.settings.paint);
   G.run = newRun(G.settings.difficulty);
   initLevel();
   useStage(STAGES[0]);
@@ -275,12 +281,14 @@ function wireEvents() {
     else if (act === 'prologue') { AudioSys.sfx('uiSelect'); openStory('PRÓLOGO', PROLOGUE, () => showTitleMenu('story', 'prologue')); }
   };
   MENU_CB.select = () => openSelectScreen();
+  MENU_CB.rush = () => startRush();
+  MENU_CB.paint = (dir) => cyclePaint(dir);
   MENU_CB.chars = () => openChars((id) => { S.focus = id; }, () => { S.focus = null; closeScreens(); showTitleMenu('main', 'chars'); });
   MENU_CB.resume = () => resume();
   MENU_CB.retry = () => { resume(); hideScreens(); respawn(true); };
   MENU_CB.quit = () => { resume(); hideScreens(); enterTitle(false); };
   MENU_CB.continue = () => { G.run.score = 0; G.run.lives = 3; G.run.continues++; G.run.hits = 0; hideScreens(); respawn(true); };
-  MENU_CB.again = () => startMission();
+  MENU_CB.again = () => { if (CAMP.mode === 'rush') startRush(); else startMission(); };
   MENU_CB.next = () => afterResults();
   MENU_CB.toSelect = () => { hideScreens(); enterTitle(false); openSelectScreen(); };
   MENU_CB.pause = () => pause();
@@ -335,9 +343,56 @@ function refreshTitleInfo() {
   refreshTitle({
     best: P.best.azure || null,
     canSelect: MISSIONS.some(m => m.def && P.cleared[m.id]),
+    rush: rushOrder().length >= 2 ? (P.rush ? fmtTime(P.rush.time) : 'NOVO') : null,
+    paint: PAINTS[G.settings.paint]?.name || PAINTS[0].name,
     cont: st ? { label: `MISSÃO ${pad2(st.stage + 1)}${MISSIONS[st.stage]?.def ? '' : '(EM PREPARAÇÃO)'}` } : null,
     hasSave: !!st,
     footR: st ? `HISTÓRIA · MISSÃO ${pad2(st.stage + 1)}` : 'MISSÃO 01 · COSTA AZUL',
+  });
+}
+
+// ============================================================ Ship paints and the boss rush
+function cyclePaint(dir = 1) {
+  const n = PAINTS.length;
+  let i = G.settings.paint || 0;
+  do { i = (i + dir + n) % n; } while (!paintUnlocked(i));
+  G.settings.paint = i;
+  saveSettings(); applyPaint(ship, i); refreshTitleInfo(); AudioSys.sfx('uiMove');
+}
+const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+// Every boss beaten so far, back to back on one set of lives.
+const rushOrder = () => MISSIONS.map((m, i) => i).filter(i => MISSIONS[i].def && progress().cleared[MISSIONS[i].id]);
+function startRush() {
+  AudioSys.sfx('uiSelect');
+  CAMP.mode = 'rush';
+  CAMP.rush = { order: rushOrder(), i: 0, run: null };
+  CAMP.stage = CAMP.rush.order[0];
+  startMission();
+}
+function nextRushBoss() {
+  const R = CAMP.rush;
+  G.run.time += R.time || 0;
+  R.time = G.run.time;
+  R.run = G.run; R.i++;
+  CAMP.stage = R.order[R.i];
+  startMission();
+}
+function finishRush() {
+  const run = G.run, R = CAMP.rush, time = run.time + (R.time || 0), P = progress();
+  const isBest = !P.rush || R.order.length > P.rush.bosses || (R.order.length === P.rush.bosses && time < P.rush.time);
+  if (isBest) { P.rush = { time, bosses: R.order.length, score: run.score }; saveProgress(); }
+  const clean = run.deaths === 0 && !run.continues;
+  const rank = clean && time < R.order.length * 85 ? 'S' : clean ? 'A' : run.continues ? 'C' : 'B';
+  G.state = 'results';
+  hudVisible(false);
+  showResults({
+    rows: [
+      { label: 'CHEFES DERROTADOS', value: R.order.length }, { label: 'PONTOS', value: run.score },
+      { label: 'BÔNUS DE VIDAS', value: run.lives * 5000, note: `×${run.lives}` }, { label: 'SEM SER ABATIDO', value: clean ? 20000 : 0 },
+    ],
+    total: run.score + run.lives * 5000 + (clean ? 20000 : 0), rank, medal: rank === 'S', mode: 'select', sub: 'CHEFÕES EM SEQUÊNCIA',
+    meta: `TEMPO TOTAL <b>${fmtTime(time)}</b>${isBest ? '　<b>NOVO RECORDE!</b>' : ''}`,
   });
 }
 
@@ -371,6 +426,7 @@ function openSelectScreen() {
 }
 // Briefing for mission index i (story: also the save point and the password for this point).
 function briefingFor(i) {
+  if (i >= MISSIONS.length) { ending(); return; }
   const def = MISSIONS[i]?.def;
   if (!def) { tbcFor(i); return; }
   const story = CAMP.mode === 'story';
@@ -387,6 +443,13 @@ function briefingFor(i) {
     },
   });
 }
+// After the last mission: the epilogue, then the title. The story save stays on mission 07, so it can be replayed.
+function ending() {
+  const real = CAMP.mode === 'story' && spearWhole();
+  G.state = 'talk';
+  openStory(real ? 'EPÍLOGO · O AMANHECER' : 'EPÍLOGO', real ? TRUE_ENDING : ENDING, () => { hideScreens(); enterTitle(false); });
+  AudioSys.playMusic('title', { fade: 1.5 });
+}
 function tbcFor(i) {
   const afterClear = G.state === 'talk';
   G.state = 'tbc';
@@ -398,6 +461,7 @@ function afterResults() {
   S.bg = 'clear';
   fadeTo(0, 0.8);   // the results dimmed the scene
   if (CAMP.mode === 'story' && CUR.talk?.length) openTalk(CUR.talk, () => briefingFor(CAMP.stage));
+  else if (CAMP.mode === 'select') { S.bg = 'attract'; enterTitle(false); openSelectScreen(); }
   else briefingFor(CAMP.stage);
 }
 function applyCarry(run, c) {
@@ -417,6 +481,16 @@ function startMission() {
     const story = CAMP.mode === 'story';
     G.run = newRun(story ? CAMP.carry.diff : G.settings.difficulty);
     if (story) applyCarry(G.run, CAMP.carry);
+    if (CAMP.mode === 'rush') {
+      const prev = CAMP.rush.run, r = G.run;
+      if (prev) Object.assign(r, { lives: prev.lives, bombs: Math.min(9, prev.bombs + 1), laser: prev.laser, score: prev.score, hits: prev.hits, deaths: prev.deaths, continues: prev.continues, maxShield: prev.maxShield, shield: Math.min(prev.maxShield, prev.shield + 50) });
+      else Object.assign(r, { bombs: 4, laser: 1 });
+      r.startTime = G.time;
+      r.checkpoint = CUR.checkpoints[CUR.checkpoints.length - 1];
+      setupStage(r.checkpoint - 150, false);
+      banner(`CHEFE ${CAMP.rush.i + 1} / ${CAMP.rush.order.length}`, CUR.boss.en, CUR.place || CUR.sub, 3);
+      return;
+    }
     G.run.startTime = G.time;
     setupStage(0, true);
   });
@@ -507,7 +581,7 @@ function gameOver() {
 function startBoss() {
   const B = BOSS.inst;
   B.start();
-  AudioSys.playMusic('boss', { fade: 0.2 });
+  AudioSys.playMusic(CUR.bossMusic ?? 'boss', { fade: 0.2 });
   setWingMode('boss');
   sortieAll(1.8, 8);            // the squadron overtakes the leader as the boss surfaces
   S.bossCine = { t: 0 };
@@ -540,6 +614,10 @@ function startClear() {
 
 function finishRun() {
   const run = G.run;
+  if (CAMP.mode === 'rush') {
+    if (CAMP.rush.i + 1 < CAMP.rush.order.length) nextRushBoss(); else finishRush();
+    return;
+  }
   run.time = G.time - run.startTime;
   const acc = run.shots ? Math.round(run.shotsHit / run.shots * 100) : 0;
   const hitBonus = run.hits * 100;
@@ -569,7 +647,7 @@ function finishRun() {
       score: c.score + total, frags: (run.frags || 0) | c.frags, squad: CUR.squadAfter ? CUR.squadAfter(run, c.squad) : c.squad,
     };
     CAMP.stage += 1;
-    saveStoryPoint(CAMP.stage, CAMP.carry);
+    if (CAMP.stage < MISSIONS.length) saveStoryPoint(CAMP.stage, CAMP.carry);
     storyLine = `<br>TOTAL DA HISTÓRIA <b>${CAMP.carry.score.toLocaleString()}</b>`;
   }
   const meta = `PRECISÃO <b>${acc}%</b>　ANÉIS <b>${run.rings}</b>　TEMPO <b>${mm}:${String(ss).padStart(2, '0')}</b><br>${CUR.resultNote?.(run) ?? ''}${isBest ? '　<b>NOVO RECORDE!</b>' : ''}${storyLine}`;

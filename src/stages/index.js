@@ -1,7 +1,7 @@
 // Stage definitions in story order. A definition holds everything one mission needs; azure.js is the reference
-// for a planet, violet.js for space.
+// for a planet, violet.js for space; missions 3–7 share their helpers and obstacles through kit.js.
 //   id, no, title, place, sub, resultSub      names for banners and panels
-//   music, bossAt, checkpoints, wingRearAt     course pacing (bossAt: restarts past it skip the stage music)
+//   music, bossMusic (default 'boss'), bossAt, checkpoints, wingRearAt     course pacing (bossAt: restarts past it skip the stage music)
 //   attract                                    rail range for the title fly-through (first stage only)
 //   world: { zoneW, pathX, terrainHeight, faceColor, decorate, palettes, paletteKeys, water, clouds }
 //          or { space: true | { band }, zoneW, pathX, decorate, palettes, paletteKeys } (no terrain, sea or gravity;
@@ -21,16 +21,21 @@
 //   botTargets(), botSteer()                   dev-build test bot: extra things to shoot; a (u, v) to steer for
 import azure from './azure.js';
 import violet from './violet.js';
+import amber from './amber.js';
+import white from './white.js';
+import emerald from './emerald.js';
+import scarlet from './scarlet.js';
+import night from './night.js';
 
 // The seven missions of the story, in order. `def` is the stage definition once the mission has been built.
 export const MISSIONS = [
   { no: 1, id: 'azure', title: 'COSTA AZUL', place: 'PLANETA AQUELIA', def: azure },
   { no: 2, id: 'violet', title: 'SARGAÇO VIOLETA', place: 'SETOR SARGASSO', def: violet },
-  { no: 3, id: 'amber', title: 'DUNAS ÂMBAR', place: 'PLANETA ARIDIA' },
-  { no: 4, id: 'white', title: 'SILÊNCIO BRANCO', place: 'PLANETA GLACIA' },
-  { no: 5, id: 'emerald', title: 'TEMPESTADE ESMERALDA', place: 'PLANETA SILVA' },
-  { no: 6, id: 'scarlet', title: 'FORJA ESCARLATE', place: 'PLANETA IGNIA' },
-  { no: 7, id: 'night', title: 'NOITE LONGA', place: 'ESTRELA AMATERA' },
+  { no: 3, id: 'amber', title: 'DUNAS ÂMBAR', place: 'PLANETA ARIDIA', def: amber },
+  { no: 4, id: 'white', title: 'SILÊNCIO BRANCO', place: 'PLANETA GLACIA', def: white },
+  { no: 5, id: 'emerald', title: 'TEMPESTADE ESMERALDA', place: 'PLANETA SILVA', def: emerald },
+  { no: 6, id: 'scarlet', title: 'FORJA ESCARLATE', place: 'PLANETA IGNIA', def: scarlet },
+  { no: 7, id: 'night', title: 'NOITE LONGA', place: 'ESTRELA AMATERA', def: night },
 ];
 
 export const STAGES = MISSIONS.filter(m => m.def).map(m => m.def);

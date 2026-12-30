@@ -9,6 +9,7 @@ import { AudioSys } from './audio.js';
 import { loft, slab, fin, mirrorX } from './ship.js';
 import { paint } from './enemies.js';
 import { POST } from './gfx.js';
+import { Yokai, SPECS } from './yokai.js';
 import { Gashadokuro } from './gashadokuro.js';
 
 const hexS = (w, h, y = 0) => [[w, y], [w * 0.62, y + h], [-w * 0.62, y + h], [-w, y], [-w * 0.7, y - h * 0.8], [w * 0.7, y - h * 0.8]];
@@ -595,6 +596,7 @@ export class Boss {
 
 // One instance per boss, built the first time a stage asks for it; BOSS.inst is the current stage's boss.
 const BUILD = { mizuchi: () => new Boss(), gashadokuro: () => new Gashadokuro() };
+for (const [id, spec] of Object.entries(SPECS)) BUILD[id] = () => new Yokai(spec);   // missions 3–7
 const built = {};
 export const BOSS = { inst: null };
 export function useBoss(id) { BOSS.inst = built[id] || (built[id] = BUILD[id]()); }

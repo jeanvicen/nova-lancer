@@ -123,9 +123,60 @@ function modelAAHead() {
   ]);
 }
 
+// Wasp: a twin-stinger fighter that attacks in swarms (missions 5 and 7).
+function modelWasp() {
+  const thorax = loft([{ z: -2.6, pts: hexSect(0.12, 0.12) }, { z: -1.4, pts: hexSect(0.75, 0.6) }, { z: 0.2, pts: hexSect(0.55, 0.45) }, { z: 1.4, pts: hexSect(0.95, 0.75) }, { z: 3.4, pts: hexSect(0.1, 0.1) }]);
+  const wing = slab([[0.4, -0.4], [3.4, 0.9], [3.8, 0.3], [0.5, -1.4]], 0.08).rotateZ(0.35);
+  const wing2 = slab([[0.4, 0.6], [2.6, -0.9], [2.8, -1.6], [0.5, -0.4]], 0.08).rotateZ(-0.3);
+  return mergeGeometries([
+    paint(thorax, '#2f3a26'), ...sym(wing, '#d8c12a'), ...sym(wing2, '#8f9c2c'),
+    paint(new THREE.TorusGeometry(0.85, 0.12, 4, 8).translate(0, 0, 1.3), '#ffd23a', 1),
+    ...sym(new THREE.SphereGeometry(0.32, 6, 4).translate(0.42, 0.25, -1.7), '#8cff3a', 1),
+    ...sym(new THREE.ConeGeometry(0.12, 1.8, 5).rotateX(-Math.PI / 2).translate(0.5, -0.4, -2.6), '#d8c12a'),
+  ]);
+}
+// Bulwark: a flying shield. Plain lasers glance off; charged shots, bombs and hyper lasers get through.
+function modelBulwark() {
+  const plate = new THREE.CylinderGeometry(3.4, 3.0, 0.9, 6).rotateX(Math.PI / 2).translate(0, 0, -1.6);
+  return mergeGeometries([
+    paint(plate, '#7d8794'), paint(new THREE.CylinderGeometry(2.2, 2.2, 0.3, 6).rotateX(Math.PI / 2).translate(0, 0, -2.2), '#59616e'),
+    paint(new THREE.TorusGeometry(3.1, 0.16, 4, 6).translate(0, 0, -2.1), '#ff8a2a', 1),
+    paint(new THREE.BoxGeometry(2.4, 2.0, 3.6).translate(0, 0, 0.6), '#363b46'),
+    ...sym(new THREE.CylinderGeometry(0.7, 0.8, 2.6, 7).rotateX(Math.PI / 2).translate(1.9, 0, 1.6), '#2a2d38'),
+    ...sym(new THREE.CircleGeometry(0.6, 7).translate(1.9, 0, 2.95), '#ff7a2a', 1),
+    paint(new THREE.OctahedronGeometry(0.55, 0).translate(0, 0, -2.5), '#ff3030', 1),
+  ]);
+}
+// Seeker: a living missile that lines up on the player and rams.
+function modelSeeker() {
+  const body = loft([{ z: -3.2, pts: diamond(0.08, 0.08) }, { z: -1.6, pts: diamond(0.8, 0.8) }, { z: 1.4, pts: diamond(0.6, 0.6) }, { z: 2.2, pts: diamond(0.4, 0.4) }]);
+  const f = fin([[0, 0], [1.5, 0], [2.0, 1.4], [1.2, 1.4]], 0.1).translate(0, 0.45, 0.4);
+  return mergeGeometries([
+    paint(body, '#6b2330'), paint(new THREE.TorusGeometry(0.82, 0.14, 4, 10).translate(0, 0, -1.2), '#ffcf3a', 1),
+    ...[0, 1, 2, 3].map(i => paint(f.clone().rotateZ(i * Math.PI / 2), '#30303a')),
+    paint(new THREE.CircleGeometry(0.42, 8).translate(0, 0, 2.25), '#ff5a1a', 1),
+  ]);
+}
+// Crawler: a six-legged missile carrier that walks the ground.
+function modelCrawlerBase() {
+  const parts = [paint(new THREE.CylinderGeometry(2.6, 3.0, 1.4, 6).translate(0, 2.2, 0), '#4c4438'), paint(new THREE.TorusGeometry(2.8, 0.14, 4, 6).rotateX(Math.PI / 2).translate(0, 2.2, 0), '#ffae2a', 0.9)];
+  for (let i = 0; i < 6; i++) {
+    const a = (i + 0.5) / 6 * TAU;
+    parts.push(paint(new THREE.BoxGeometry(3.2, 0.5, 0.6).rotateZ(0.5).translate(3.6, 2.6, 0).rotateY(a), '#3b352c'));
+    parts.push(paint(new THREE.ConeGeometry(0.4, 3.6, 5).rotateX(Math.PI).translate(5.0, 1.6, 0).rotateY(a), '#8a7a58'));
+  }
+  return mergeGeometries(parts);
+}
+function modelCrawlerHead() {
+  const parts = [paint(new THREE.BoxGeometry(2.8, 1.4, 2.6).translate(0, 1.2, 0), '#5d5444')];
+  for (const x of [-0.85, 0, 0.85]) for (const y of [0.85, 1.6]) parts.push(paint(new THREE.CylinderGeometry(0.3, 0.3, 0.3, 7).rotateX(Math.PI / 2).translate(x, y, -1.4), '#ff4a2a', 1));
+  return mergeGeometries(parts);
+}
+
 const GEO = {};
 function geo(name) {
-  if (!GEO[name]) GEO[name] = ({ dart: modelDart, interceptor: modelInterceptor, raptor: modelRaptor, drone: modelDrone, mine: modelMine, carrier: modelCarrier, gunship: modelGunship, turretBase: modelTurretBase, turretHead: modelTurretHead, aaHead: modelAAHead })[name]();
+  if (!GEO[name]) GEO[name] = ({ dart: modelDart, interceptor: modelInterceptor, raptor: modelRaptor, drone: modelDrone, mine: modelMine, carrier: modelCarrier, gunship: modelGunship, turretBase: modelTurretBase, turretHead: modelTurretHead, aaHead: modelAAHead,
+    wasp: modelWasp, bulwark: modelBulwark, seeker: modelSeeker, crawlerBase: modelCrawlerBase, crawlerHead: modelCrawlerHead })[name]();
   return GEO[name];
 }
 
@@ -140,7 +191,14 @@ export const DEFS = {
   gunship:     { hp: 38, r: 13,  scale: 1.2,  score: 2000, hits: 5, expl: 4.2, fire: { rate: 1.1, kind: 'spread5', speed: 130 }, sfx: 'explodeL' },
   turret:      { hp: 3,  r: 4.2, scale: 1.2,  score: 200,  hits: 1, expl: 1.4, fire: { rate: 0.55, kind: 'burst', speed: 175 }, sfx: 'explodeM', ground: true },
   aagun:       { hp: 4,  r: 4.4, scale: 1.2,  score: 300,  hits: 1, expl: 1.5, fire: { rate: 0.75, kind: 'flak', speed: 170 }, sfx: 'explodeM', ground: true },
+  wasp:        { hp: 1,  r: 4.0, scale: 1.25, score: 120,  hits: 1, expl: 0.9, fire: { rate: 0.4, kind: 'orb', speed: 200 }, sfx: 'explodeS' },
+  bulwark:     { hp: 14, r: 5.6, scale: 1.35, score: 500,  hits: 2, expl: 2.0, fire: { rate: 0.5, kind: 'spread3', speed: 150 }, sfx: 'explodeM', armor: true },
+  seeker:      { hp: 1,  r: 4.0, scale: 1.2,  score: 150,  hits: 1, expl: 1.5, fire: null, sfx: 'explodeS' },
+  crawler:     { hp: 5,  r: 5.2, scale: 1.2,  score: 350,  hits: 1, expl: 1.7, fire: { rate: 0.38, kind: 'homing', speed: 85 }, sfx: 'explodeM', ground: true },
 };
+
+// Ground types are a fixed base with a head that tracks the player.
+const HEADS = { turret: ['turretBase', 'turretHead', 2.4], aagun: ['turretBase', 'aaHead', 2.4], crawler: ['crawlerBase', 'crawlerHead', 2.8] };
 
 // ============================================================ Patterns (rail space: s = distance, u = lateral, v = height)
 const PAT = {
@@ -223,6 +281,26 @@ const PAT = {
     e.u = damp(e.u, A.u + (P.ou ?? 0) + Math.sin(e.t * 2 + (P.ph ?? 0)) * 3, 3, dt);
     e.v = damp(e.v, A.v + (P.ov ?? 0) + Math.cos(e.t * 1.7 + (P.ph ?? 0)) * 2, 3, dt);
   },
+  // Hang ahead for a moment while locking on, then ram (seekers): dodge late or shoot it down
+  seek(e, dt) {
+    const P = e.P, wait = P.wait ?? 1.6, enter = P.enter ?? 1.4, pl = G.player;
+    if (e.t < enter + wait) {
+      e.s = lerp(e.sEnter, G.rail.d + (P.dist ?? 190), easeOutCubic(e.t / enter));
+      e.u = damp(e.u, (P.u ?? 0) + Math.sin(e.t * 5 + (P.ph ?? 0)) * 3, 3, dt);
+      e.v = damp(e.v, P.v ?? 24, 3, dt);
+      return;
+    }
+    if (!e.phase) { e.phase = 1; AudioSys.sfx('missile', { vol: 0.5 }); }
+    e.s -= (P.speed ?? 95) * dt;
+    const near = e.s - G.rail.d < 45;   // committed: it no longer turns, so a late dodge works
+    if (!near) { e.u = damp(e.u, pl.u, 2.2, dt); e.v = damp(e.v, pl.v, 2.2, dt); }
+  },
+  // Walk the ground toward the player with a side-to-side gait
+  walk(e, dt) {
+    const P = e.P;
+    e.s -= (P.speed ?? 6) * dt;
+    e.u = P.u + Math.sin(e.t * 0.8 + (P.ph ?? 0)) * (P.au ?? 6);
+  },
   // Slow flyby across the path (gunship)
   flyby(e, dt) {
     const P = e.P;
@@ -249,10 +327,11 @@ export class Enemy {
     this.def = DEFS[type];
     this.mat = emissiveVertexMaterial({ roughness: 0.5, metalness: 0.35 }, 3.2);
     this.root = new THREE.Group();
-    if (type === 'turret' || type === 'aagun') {
-      this.base = new THREE.Mesh(geo('turretBase'), this.mat);
-      this.head = new THREE.Mesh(geo(type === 'turret' ? 'turretHead' : 'aaHead'), this.mat);
-      this.head.position.y = 2.4;
+    if (HEADS[type]) {
+      const [base, head, y] = HEADS[type];
+      this.base = new THREE.Mesh(geo(base), this.mat);
+      this.head = new THREE.Mesh(geo(head), this.mat);
+      this.head.position.y = y;
       this.root.add(this.base, this.head);
       this.base.castShadow = this.head.castShadow = true;
     } else {
@@ -341,6 +420,7 @@ export class Enemy {
     // despawn when well behind the camera (chasers start back there with the wingman they're tailing)
     if (this.s < G.rail.d - (this.patternName === 'chase' ? 200 : 60) && this.t > 1) this.remove();
     // glow accents
+    if (this.type === 'seeker' && this.phase) glow(this.pos, 7 + Math.sin(this.t * 30) * 2, 4, 1.4, 0.3, 0.8);
     if (this.type === 'carrier') glow(this.pos, 6 + Math.sin(this.t * 6) * 1, 0.4, 2.2, 3, 0.6);
     // damaged heavies trail smoke and sparks
     if (this.maxHp > 2 && this.hp <= this.maxHp * 0.5 && !this.def.ground) {
@@ -408,6 +488,11 @@ export class Enemy {
         for (let i = 0; i < 3; i++) after(i * 0.12, () => { if (this.alive && G.player.alive) enemyShot(hp, aimAtPlayer(hp, F.speed, 0.025), 'laser'); });
         break;
       }
+      case 'homing': {
+        const head = _v2.copy(this.pos); head.y += 5;
+        for (const side of [-1, 1]) enemyShot(head, aimAtPlayer(head, F.speed, 0).add(_v.set(side * 22, 34, 0)), 'missile', { turn: 1.2 });
+        break;
+      }
       case 'flak': {
         const head = _v2.copy(this.pos); head.y += 4.3;
         const P = G.player;
@@ -424,6 +509,7 @@ export class Enemy {
   // Target interface
   hit(dmg, point, source) {
     if (!this.alive) return 'none';
+    if (this.def.armor && source === 'laser' && dmg < 2) { this.flash = 0.3; sparks(point || this.pos, null, 4, [3, 3.5, 4], 25, 1); return 'armor'; }
     this.hp -= dmg;
     this.flash = 1;
     if (this.hp <= 0) { this.kill(source); return 'kill'; }

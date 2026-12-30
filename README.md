@@ -25,6 +25,29 @@ Three.js で描画し、地形・海・空・機体・ボスはすべてコー�
 
 ![口のコアを光らせて掃射ビームを放つミズチ](docs/screenshots/boss-beam.jpg)
 
+## Novidades desta versão (pt-BR)
+
+- **5 missões novas** (03 a 07), cada uma com cenário, música e chefe próprios:
+
+| Missão | Lugar | Chefe |
+| --- | --- | --- |
+| 03 Dunas Âmbar | Planeta Aridia | Tsuchigumo |
+| 04 Silêncio Branco | Planeta Glacia | Yuki-Onna |
+| 05 Tempestade Esmeralda | Planeta Silva | Nue |
+| 06 Forja Escarlate | Planeta Ignia | Yamata no Orochi |
+| 07 Noite Longa | Estrela Amatera | Kuubou |
+
+- 4 inimigos novos, duelo contra a Ibuki e dois finais (o verdadeiro exige os fragmentos da lança)
+- **Chefões em sequência**: enfrente de uma vez todos os chefes já vencidos
+- **Pintura**: 8 pinturas para a nave, liberadas conforme as missões concluídas
+
+### Instalar no celular
+
+O jogo é um PWA: abre em tela cheia pelo ícone e funciona sem internet depois da primeira visita. Precisa ser aberto por um endereço `https://` (por exemplo, GitHub Pages); abrir o arquivo direto não permite instalar.
+
+- **Android (Chrome)**: menu do jogo → *Instalar no celular*, ou menu ⋮ do navegador → *Instalar app*
+- **iPhone (Safari)**: Compartilhar → *Adicionar à Tela de Início*
+
 ## できること
 
 - チャージショット（長押し）でロックオン、ホーミング弾でまとめて撃墜

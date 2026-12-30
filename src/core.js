@@ -156,7 +156,7 @@ const SETTINGS_KEY = 'novaLancer.settings.v1';
 const BEST_KEY = 'novaLancer.best.v1';
 export const DEFAULT_SETTINGS = {
   master: 0.8, music: 0.65, sfx: 0.9,
-  invertY: false, shake: true, quality: 'auto', difficulty: 'normal',
+  invertY: false, shake: true, quality: 'auto', difficulty: 'normal', paint: 0,
 };
 
 export function loadSettings() {
