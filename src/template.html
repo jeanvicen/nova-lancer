@@ -235,7 +235,8 @@
     body.touch #radio { bottom: auto; top: calc(104px + env(safe-area-inset-top, 0px)); }
     body.touch .hud-br { right: auto; left: var(--gutter); justify-items: start; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
     body.touch #tip { top: calc(262px + env(safe-area-inset-top, 0px)) !important; white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 32px); }
-    body.touch .t-pause { left: auto; right: var(--gutter); transform: none; top: calc(84px + env(safe-area-inset-top, 0px)); }
+    body.touch .t-pause { left: auto; right: var(--gutter); transform: none; width: 40px; height: 40px; }
+    body.touch .hud-tr { right: calc(var(--gutter) + 48px); }
     body.touch #boss { top: calc(214px + env(safe-area-inset-top, 0px)); width: calc(100vw - 32px); }
     .panel { padding: 20px 18px; }
     .keys { font-size: 12px; }
@@ -396,6 +397,30 @@
     .ch-item { flex-direction: row; gap: 10px; padding: 4px 6px; font-size: 13px; text-align: left; }
     .ch-item .mini { width: 34px; height: 34px; }
     .ch-detail { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  }
+  /* Phone held sideways, playing: radio along the top between the gauges and the score, pause in the corner,
+     buttons down by the thumb, weapons at the bottom centre. */
+  @media (max-height: 480px) and (orientation: landscape) {
+    body.touch .g-label { width: 48px; font-size: 9px; letter-spacing: .1em; }
+    body.touch .g-bar { width: 100px; max-width: 100px; }
+    body.touch #g-boost .g-bar { width: 84px; }
+    body.touch .gold-rings, body.touch .lives { margin-left: 58px; }
+    body.touch .hud-tr { right: calc(var(--gutter) + 50px); }
+    body.touch .hits { font-size: 28px; }
+    body.touch .score { font-size: 12px; letter-spacing: .06em; }
+    body.touch .t-pause { left: auto; right: var(--gutter); transform: none; top: calc(10px + env(safe-area-inset-top, 0px)); width: 42px; height: 42px; border-radius: 10px; }
+    body.touch #radio { left: calc(var(--gutter) + 172px); right: calc(var(--gutter) + 146px); bottom: auto; top: calc(8px + env(safe-area-inset-top, 0px)); width: auto; max-width: 520px; margin: 0 auto; gap: 6px; transform: translateY(-16px); }
+    body.touch #radio.on { transform: none; }
+    body.touch #radio .r-face { width: 54px; align-self: flex-start; }
+    body.touch #radio .r-body { padding: 5px 9px 6px; }
+    body.touch #radio .r-name { font-size: 10px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; }
+    body.touch #radio .r-name small { display: none; }
+    body.touch #radio .r-text { font-size: 13px; line-height: 1.35; min-height: 2.7em; }
+    body.touch #boss { top: calc(94px + env(safe-area-inset-top, 0px)); width: min(400px, 46vw); }
+    body.touch #tip { top: calc(130px + env(safe-area-inset-top, 0px)) !important; white-space: normal; text-align: center; font-size: 12px; width: max-content; max-width: 52vw; }
+    body.touch .t-btns { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: calc(18px + env(safe-area-inset-right, 0px)); }
+    body.touch .t-btn { font-size: 9.5px; letter-spacing: .03em; }
+    body.touch .hud-br { left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); justify-items: center; }
   }
 </style>
 <!-- @@BODY@@ -->

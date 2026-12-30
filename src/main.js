@@ -432,6 +432,7 @@ function briefingFor(i) {
   const story = CAMP.mode === 'story';
   if (story) saveStoryPoint(i, CAMP.carry);
   G.state = 'briefing';
+  AudioSys.prepare(def.music);
   openBriefing(def, {
     password: story ? encodePassword(i, CAMP.carry) : null,
     carry: story ? CAMP.carry : null,
@@ -535,6 +536,7 @@ function setupStage(d, intro) {
   S.bossCine = null;
   if (d < CUR.bossAt) AudioSys.playMusic(CUR.music, { fade: 0.4 });
   else AudioSys.stopMusic(0.5);
+  AudioSys.prepare(CUR.bossMusic ?? 'boss', 'clear');
   fadeTo(0, 0.8);
   if (intro) {
     after(0.8, () => banner(`MISSÃO ${String(CUR.no).padStart(2, '0')}`, CUR.title, CUR.sub, 3.6));

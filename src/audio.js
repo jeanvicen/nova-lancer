@@ -165,7 +165,7 @@ function buildGraph() {
   g.sfxIn = mkGain(SFX_TRIM);
   g.sfxRev = mkGain(SFX_TRIM);
   g.sVol = [mkGain(volGain(VOL.sfx)), mkGain(volGain(VOL.sfx))];
-  chain(g.sfxIn, g.sVol[0], g.master);
+  chain(g.sfxIn, g.sVol[0], mkFilter('highshelf', 5500, 0.7, -4), g.master);   // takes the sting out of rapid fire
   chain(g.sfxRev, g.sVol[1], g.verbIn);
 
   // Loops are muted as a group while paused.
@@ -852,7 +852,7 @@ const SFX = {
 // Per-sound options: gap = minimum retrigger interval (s), jit = random pitch spread.
 // vol = loudness trim (balanced by offline level analysis).
 const SFX_META = {
-  laser: { gap: 0.03, jit: 0.02, vol: 1.25 }, laserTwin: { gap: 0.03, jit: 0.02, vol: 1.25 },
+  laser: { gap: 0.03, jit: 0.02, vol: 0.95 }, laserTwin: { gap: 0.03, jit: 0.02, vol: 0.95 },
   laserHyper: { gap: 0.03, jit: 0.02, vol: 1.3 }, hitEnemy: { gap: 0.035, jit: 0.04, vol: 1.3 },
   enemyShot: { gap: 0.03, jit: 0.04, vol: 1.4 }, deflect: { gap: 0.03, jit: 0.03 },
   explodeS: { gap: 0.04, jit: 0.04, vol: 0.72 }, explodeM: { gap: 0.05, jit: 0.035, vol: 0.8 },
@@ -1168,7 +1168,11 @@ function babble(who, ch) {
   const now = ctx.currentTime;
   if (now - (lastBlip[who] || -1) < 0.028) return;
   lastBlip[who] = now;
+  if (!playBlip(who, c, P, now + 0.005)) blip(who, c, P, now + 0.005);
+}
 
+// One syllable. Everything but the breath noise follows from the character, so it can be rendered ahead (section 13).
+function blip(who, c, P, t) {
   const code = c.codePointAt(0);
   const h = hash32(code * 7919 + 17);
   const vw = vowelOf(c, h >>> 16);
@@ -1176,7 +1180,6 @@ function babble(who, ch) {
   const len = P.len * (0.85 + ((h >>> 8) & 0xff) / 255 * 0.35) * (vw === 'n' ? 1.2 : 1);
   const contour = (h >>> 24) & 3;
   const f0 = P.f0 * pm;
-  const t = now + 0.005;
   const stop = t + len + 0.03;
 
   const v = new Voice(sfxPool, G.radioIn, t, P.gain * (vw === 'n' ? 0.7 : 1));
@@ -2159,6 +2162,8 @@ class SongPlayer {
     this.stopAt = Infinity;
     this.disposeAt = Infinity;
     this.nodes = [];
+    this.srcs = [];
+    this.waitUntil = 0;         // > 0: holding the first note until its section is rendered (or this time passes)
 
     const now = ctx.currentTime;
     this.out = this.g(0);
@@ -2226,6 +2231,11 @@ class SongPlayer {
 
   schedule(until, now) {
     if (this.done || now >= this.stopAt) return;
+    if (this.waitUntil) {
+      if (!bakedSection(this.name, this.order[0]) && now < this.waitUntil) return;
+      this.waitUntil = 0;
+      this.next = now + 0.06;
+    }
     // Resync: skip steps that are already due or past (e.g. after a backgrounded
     // tab) instead of bursting them out late; the grid position is preserved.
     let guard = 0;
@@ -2234,9 +2244,25 @@ class SongPlayer {
       const sec = this.secs[this.order[this.idx]];
       const sd = 60 / sec.bpm / 4;
       const t = this.next;
+      const buf = this.step === 0 && !this.live && bakedSection(this.name, this.order[this.idx]);
+      if (buf) {
+        this.playSection(buf, t, now);
+        for (let i = sec.steps.length; i > 0; i--) this.advance();
+        continue;
+      }
       for (const e of sec.steps[this.step]) this.play(e, t + e.off * sd, sd);
       this.advance();
     }
+  }
+
+  playSection(buf, t, now) {
+    const s = ctx.createBufferSource();
+    s.buffer = buf;
+    s.connect(this.out);
+    const at = Math.max(now, t - BAKE_LEAD);
+    s.start(at, at - (t - BAKE_LEAD));
+    this.srcs.push(s);
+    s.onended = () => { s.disconnect(); const i = this.srcs.indexOf(s); if (i >= 0) this.srcs.splice(i, 1); };
   }
 
   play(e, t, sd) {
@@ -2257,6 +2283,7 @@ class SongPlayer {
   }
 
   dispose() {
+    for (const n of this.srcs) { try { n.stop(); } catch (e) { /* already stopped */ } }
     for (const n of this.nodes) { try { n.disconnect(); } catch (e) { /* ignore */ } }
     this.nodes.length = 0;
     this.done = true;
@@ -2287,11 +2314,203 @@ function startSong(name, fade) {
   if (current) current.fadeOut(now, fade);
   current = new SongPlayer(name, now + 0.06);
   players.add(current);
+  bakeSong(name, true);
+  if (canBake && !bakedSection(name, current.order[0])) current.waitUntil = now + 2;
   current.schedule(now + LOOKAHEAD, now);
 }
 
 // -----------------------------------------------------------------------------
-// 13. Public API
+// 13. Rendering ahead
+// -----------------------------------------------------------------------------
+// Synthesizing every shot and note live takes thousands of audio nodes and a
+// running reverb, which phones cannot keep up with. Each sound effect, radio
+// syllable and song section is therefore rendered once in an
+// OfflineAudioContext (off the main thread), reverb included, and then played
+// back as a single buffer. Anything not rendered yet is still played live.
+const OAC = typeof globalThis !== 'undefined' && (globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext);
+const canBake = !!OAC && typeof Promise !== 'undefined';
+const BAKE_LEAD = 0.05;          // silence before a section's first note
+const BAKE_TAIL = 3.5;           // echo and reverb ringing on over the next section
+const BAKE_SONGS = 3;            // rendered songs kept in memory (about 20 MB each)
+const BLIP_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789áàâãéêíóôõúç';
+const BLIP_SLOT = 0.22;
+const bakedSfx = Object.create(null);
+const bakedBlips = Object.create(null);
+const bakedSongs = new Map();    // name -> { section: AudioBuffer }, least recently used first
+let songQueue = [];
+let songBusy = false;
+
+const bakedSection = (name, sec) => { const m = bakedSongs.get(name); return m && m[sec]; };
+
+// Run `fn` with the module's context, graph and pools pointing at an offline render.
+function inside(oc, g, pool, fn) {
+  const keep = [ctx, G, sfxPool, musicPool];
+  ctx = oc; G = g; sfxPool = musicPool = pool;
+  try { return fn(); } finally { [ctx, G, sfxPool, musicPool] = keep; }
+}
+function offline(channels, seconds) {
+  return new OAC(channels, Math.max(1, Math.ceil(seconds * ctx.sampleRate)), ctx.sampleRate);
+}
+// Dry and reverb inputs at unity: the live buses apply their levels on playback.
+function offlineGraph(wet = true) {
+  const dry = mkGain(1), send = mkGain(1);
+  dry.connect(ctx.destination);
+  if (wet) {
+    const verb = ctx.createConvolver();
+    verb.buffer = BUF.ir;
+    chain(send, mkFilter('highpass', 170, 0.6), verb, mkGain(REVERB_RETURN), ctx.destination);
+  }
+  return { sfxIn: dry, musicIn: dry, radioIn: dry, sfxRev: send, musicRev: send };
+}
+function render(oc) {
+  return new Promise((ok, bad) => {
+    oc.oncomplete = (e) => ok(e.renderedBuffer);
+    const p = oc.startRendering();
+    if (p && p.catch) p.catch(bad);
+  });
+}
+// Cut the silent end off a rendered effect.
+function trimmed(buf) {
+  let n = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    let i = d.length - 1;
+    while (i > n && Math.abs(d[i]) < 0.0004) i--;
+    n = Math.max(n, i);
+  }
+  n = Math.min(buf.length, n + 256);
+  const out = ctx.createBuffer(buf.numberOfChannels, n, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) out.getChannelData(c).set(buf.getChannelData(c).subarray(0, n));
+  return out;
+}
+
+// Render one effect at a base pitch. Keys: 'laser', 'roll-' (rolling left), 'roar@0.6' (far from normal pitch).
+async function bakeEffect(key, name, pitch, pan) {
+  if (key in bakedSfx) return;
+  bakedSfx[key] = null;
+  const build = (oc) => inside(oc, null, new Pool(1e6), () => {
+    G = offlineGraph();
+    const v = new Voice(sfxPool, G.sfxIn, 0.001);
+    v.p = pitch;
+    SFX[name](v, { pan });
+    return v.end;
+  });
+  try {
+    const len = build(offline(2, 0.01));      // a dry run tells how long it lasts
+    const oc = offline(2, len + 1.6);
+    build(oc);
+    bakedSfx[key] = trimmed(await render(oc));
+  } catch (e) { /* stays live */ }
+}
+async function bakeEffects() {
+  const first = ['laser', 'uiMove', 'uiSelect', 'hitEnemy', 'explodeS', 'enemyShot', 'radio', 'explodeM', 'laserTwin'];
+  for (const name of new Set(first.concat(Object.keys(SFX)))) {
+    if (!SFX[name]) continue;
+    await bakeEffect(name, name, 1, 0);
+    if (name === 'roll') await bakeEffect('roll-', name, 1, -1);
+    await new Promise((ok) => setTimeout(ok, 15));
+  }
+}
+
+function playBaked(name, o, vol, pitch) {
+  const pan = clamp(num(o.pan, 0), -1, 1);
+  const asked = clamp(num(o.pitch, 1), 0.1, 8);
+  let key = name === 'roll' && pan < 0 ? 'roll-' : name, base = 1;
+  if (asked < 0.85 || asked > 1.2) { base = Math.round(asked * 10) / 10; key += '@' + base; }
+  const buf = bakedSfx[key];
+  if (!buf) {
+    if (canBake && base !== 1 && buf === undefined) bakeEffect(key, name, base, pan < 0 ? -1 : 0);   // ready for the next time
+    return false;
+  }
+  const rate = pitch / base, t = ctx.currentTime + 0.004;
+  const v = new Voice(sfxPool, G.sfxIn, t, vol, pan);
+  const s = ctx.createBufferSource();
+  s.buffer = buf;
+  s.playbackRate.value = rate;
+  s.connect(v.out);
+  v.src(s, t, t + buf.duration / rate);
+  return true;
+}
+
+// All syllables of one speaker in a single strip.
+function playBlip(who, c, P, t) {
+  if (!canBake) return false;
+  const strip = bakedBlips[who];
+  if (strip === undefined) {
+    bakedBlips[who] = null;
+    try {
+      const oc = offline(1, BLIP_CHARS.length * BLIP_SLOT);
+      inside(oc, null, new Pool(1e6), () => {
+        G = offlineGraph(false);
+        [...BLIP_CHARS].forEach((ch, i) => blip(who, ch, P, i * BLIP_SLOT + 0.002));
+      });
+      render(oc).then((b) => { bakedBlips[who] = b; }, () => {});
+    } catch (e) { /* stays live */ }
+  }
+  const i = strip ? BLIP_CHARS.indexOf(c.toLowerCase()) : -1;
+  if (i < 0) return false;
+  const v = new Voice(sfxPool, G.radioIn, t);
+  const s = ctx.createBufferSource();
+  s.buffer = strip;
+  s.connect(v.out);
+  v.src(s, t, t + BLIP_SLOT - 0.01, i * BLIP_SLOT);
+  return true;
+}
+
+async function bakeSection(name, sec) {
+  const steps = getCompiled(name)[sec];
+  const oc = offline(2, BAKE_LEAD + steps.steps.length * 60 / steps.bpm / 4 + BAKE_TAIL);
+  const pool = new Pool(1e6);
+  let g = null, player = null;
+  inside(oc, null, pool, () => {
+    G = g = offlineGraph();
+    player = new SongPlayer(name, BAKE_LEAD);
+    player.live = true;
+    player.def = { loop: [] };
+    player.order = [sec];
+  });
+  const fill = (from, to) => inside(oc, g, pool, () => player.schedule(to, from));
+  if (typeof oc.suspend === 'function') {
+    // Hand the notes over a little at a time, so neither thread ever holds the whole section.
+    const STEP = 0.5;
+    fill(0, STEP + 0.2);
+    for (let t = STEP; t < oc.length / oc.sampleRate - BAKE_TAIL; t += STEP) {
+      oc.suspend(t).then(() => { try { fill(t, t + STEP + 0.2); } finally { oc.resume(); } }, () => {});
+    }
+  } else fill(0, Infinity);
+  return render(oc);
+}
+
+// Queue a song; `now` puts it ahead of everything else.
+function bakeSong(name, now) {
+  if (!canBake || !ctx || !SONGS[name]) return;
+  const have = bakedSongs.get(name);
+  if (have) { bakedSongs.delete(name); bakedSongs.set(name, have); }
+  songQueue = songQueue.filter((n) => n !== name);
+  if (now) songQueue.unshift(name); else songQueue.push(name);
+  if (!songBusy) bakeNext();
+}
+async function bakeNext() {
+  songBusy = true;
+  while (songQueue.length) {
+    const name = songQueue[0], def = SONGS[name];
+    let m = bakedSongs.get(name);
+    if (!m) {
+      bakedSongs.set(name, m = {});
+      for (const old of bakedSongs.keys()) {
+        if (bakedSongs.size <= BAKE_SONGS) break;
+        if (old !== name && !(current && current.name === old)) bakedSongs.delete(old);
+      }
+    }
+    const sec = def.intro.concat(def.loop).find((x) => !(x in m));
+    if (!sec) { songQueue = songQueue.filter((n) => n !== name); continue; }
+    try { m[sec] = await bakeSection(name, sec); } catch (e) { m[sec] = null; }
+  }
+  songBusy = false;
+}
+
+// -----------------------------------------------------------------------------
+// 14. Public API
 // -----------------------------------------------------------------------------
 function canPlay() {
   if (!ctx || failed) return false;
@@ -2310,8 +2529,10 @@ function makeHandle(lp) {
 function createContext() {
   const AC = typeof globalThis !== 'undefined' && (globalThis.AudioContext || globalThis.webkitAudioContext);
   if (!AC) { failed = true; return; }
+  // Phones: a slightly larger output buffer, so a busy frame does not crackle.
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   try {
-    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = new AC(); }
+    try { ctx = new AC({ latencyHint: coarse ? 'balanced' : 'interactive' }); } catch (e) { ctx = new AC(); }
     BUF = makeBuffers();
     G = buildGraph();
     sfxPool = new Pool(40);
@@ -2329,6 +2550,7 @@ function createContext() {
       G.loopBus.gain.value = 0;
     }
     timer = setInterval(tick, 25);
+    if (canBake) bakeEffects();
     if (timer && typeof timer.unref === 'function') timer.unref();
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('visibilitychange', () => {
@@ -2390,6 +2612,11 @@ export const AudioSys = {
     } catch (e) { /* ignore */ }
   },
 
+  // Render songs that will be needed soon.
+  prepare(...names) {
+    try { for (const n of names) bakeSong(n, false); } catch (e) { /* ignore */ }
+  },
+
   stopMusic(fade) {
     pendingSong = null;
     if (!ctx || !current) return;
@@ -2429,6 +2656,7 @@ export const AudioSys = {
       if (vol <= 0) return;
       let pitch = clamp(num(o.pitch, 1), 0.1, 8);
       if (meta.jit) pitch *= jit(meta.jit);
+      if (playBaked(name, o, vol * (meta.vol || 1), pitch)) return;
       const v = new Voice(sfxPool, G.sfxIn, now + 0.006, vol * (meta.vol || 1), clamp(num(o.pan, 0), -1, 1));
       v.p = pitch;
       fn(v, o);
@@ -2472,5 +2700,7 @@ export const __audioInternals = {
   get current() { return current; },
   get players() { return players; },
   get pools() { return { sfx: sfxPool, music: musicPool }; },
+  get baked() { return { sfx: bakedSfx, songs: bakedSongs, blips: bakedBlips }; },
+  bakeSection, inside, offline, offlineGraph, render, Pool, SongPlayer,
   get loops() { return { active: activeLoops, dying: dyingLoops }; },
 };

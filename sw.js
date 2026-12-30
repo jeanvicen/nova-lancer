@@ -1,5 +1,5 @@
 // Service worker source; tools/build.mjs stamps the version and writes it to /sw.js.
-const VERSION = '273adf4ff963';
+const VERSION = 'f7029c539516';
 const CACHE = 'nova-lancer-' + VERSION, FONTS = 'nova-lancer-fonts';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 

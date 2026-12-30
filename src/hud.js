@@ -29,7 +29,7 @@ export function initHUD() {
 }
 
 function resizeCanvas() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, Input.touchEnabled ? 1.5 : 2);
   cw = window.innerWidth; ch = window.innerHeight;
   EL.hudc.width = Math.round(cw * dpr); EL.hudc.height = Math.round(ch * dpr);
 }

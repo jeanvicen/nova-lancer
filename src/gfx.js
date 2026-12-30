@@ -166,6 +166,9 @@ export function patchFog(mat, extra) {
 let composer, renderPass, bloomPass, outputPass, finalPass;
 export const GFX = {};
 let basePixelRatio = 1, dynScale = 1;
+// Phones and tablets: 'auto' starts light (no shadow pass, half-size bloom) instead of stuttering its way down.
+const MOBILE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+let lite = false;
 const frameTimes = [];
 
 export const POST = {
@@ -267,7 +270,7 @@ export function initRenderer(container) {
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
   composer = new EffectComposer(renderer, rt);
   renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
@@ -295,7 +298,9 @@ export function applyQuality(q) {
   if (!renderer) return;
   G.quality = q;
   const dpr = window.devicePixelRatio || 1;
-  if (q === 'low') { basePixelRatio = Math.min(dpr, 1) * 0.75; renderer.shadowMap.enabled = false; bloomPass.enabled = true; }
+  lite = MOBILE && q === 'auto';
+  if (lite) { basePixelRatio = Math.min(dpr, 1.1); renderer.shadowMap.enabled = false; bloomPass.enabled = true; }
+  else if (q === 'low') { basePixelRatio = Math.min(dpr, 1) * 0.75; renderer.shadowMap.enabled = false; bloomPass.enabled = true; }
   else if (q === 'medium') { basePixelRatio = Math.min(dpr, 1.25); renderer.shadowMap.enabled = true; bloomPass.enabled = true; }
   else { basePixelRatio = Math.min(dpr, q === 'high' ? 2 : 1.5); renderer.shadowMap.enabled = true; bloomPass.enabled = true; }
   dynScale = 1;
@@ -311,6 +316,7 @@ export function resize() {
   G.renderer.setSize(w, h);
   composer.setPixelRatio(pr);
   composer.setSize(w, h);
+  if (lite || G.settings.quality === 'low') bloomPass.setSize(w * pr / 2, h * pr / 2);
   G.camera.aspect = w / h;
   G.camera.updateProjectionMatrix();
   finalPass.uniforms.uAspect.value = w / h;
@@ -327,7 +333,7 @@ function adaptResolution(rdt) {
   if (dynCooldown > 0 || frameTimes.length < 45) return;
   const sorted = [...frameTimes].sort((a, b) => a - b);
   const med = sorted[(sorted.length / 2) | 0];
-  if (med > 1 / 50 && dynScale > 0.55) { dynScale = Math.max(0.55, dynScale - 0.1); resize(); dynCooldown = 1.5; frameTimes.length = 0; }
+  if (med > 1 / 50 && dynScale > 0.55) { dynScale = Math.max(0.55, dynScale - (lite ? 0.2 : 0.1)); resize(); dynCooldown = 1.5; frameTimes.length = 0; }
   else if (med < 1 / 75 && dynScale < 1) { dynScale = Math.min(1, dynScale + 0.05); resize(); dynCooldown = 3; frameTimes.length = 0; }
 }
 
